@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component name="MainScene" extends="Scene">
+  <interface>
+    <field id="bootUrl" type="string" alwaysNotify="true" onChange="onBoot"/>
+    <field id="remotePlaylist" type="string" alwaysNotify="true" onChange="onRemotePlaylist"/>
+  </interface>
+  <script type="text/brightscript" uri="MainScene.brs"/>
+  <script type="text/brightscript" uri="Utils.brs"/>
+  <children>
+    <Rectangle id="bg" width="1920" height="1080" color="0x0B0F14FF"/>
+
+    <!-- Navegação: categorias à esquerda, canais à direita -->
+    <Group id="browse" visible="false">
+      <Rectangle width="500" height="1080" color="0x10151CFF"/>
+      <Label text="LivreTV" translation="[60,52]" color="0xE6EDF3FF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="48"/>
+      </Label>
+      <Rectangle translation="[62,118]" width="56" height="6" color="0x5B8CFFFF"/>
+      <Label text="CATEGORIAS" translation="[62,152]" color="0x6B7888FF">
+        <Font role="font" uri="font:SystemFontFile" size="22"/>
+      </Label>
+      <MarkupList id="groupList" translation="[40,196]" itemComponentName="GroupItem"
+                  itemSize="[420,62]" itemSpacing="[0,6]" numRows="11"
+                  drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
+      <Label text="*  Configurações" translation="[62,990]" color="0x6B7888FF">
+        <Font role="font" uri="font:SystemFontFile" size="24"/>
+      </Label>
+
+      <Label id="groupTitle" translation="[560,52]" width="880" color="0xE6EDF3FF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="48"/>
+      </Label>
+      <Label id="groupInfo" translation="[562,118]" color="0x6B7888FF">
+        <Font role="font" uri="font:SystemFontFile" size="24"/>
+      </Label>
+      <Label id="clock" translation="[1432,60]" width="400" horizAlign="right" color="0xAEB9C6FF">
+        <Font role="font" uri="font:SystemFontFile" size="38"/>
+      </Label>
+      <MarkupGrid id="channelGrid" translation="[560,180]" itemComponentName="ChannelItem"
+                  itemSize="[300,232]" itemSpacing="[24,24]" numColumns="4" numRows="3"
+                  drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
+      <Label id="emptyMsg" translation="[560,420]" width="1272" horizAlign="center" wrap="true"
+             color="0x6B7888FF" visible="false">
+        <Font role="font" uri="font:SystemFontFile" size="30"/>
+      </Label>
+      <Label text="OK  Assistir        *  Favoritar        Voltar  Categorias" translation="[562,990]"
+             color="0x6B7888FF">
+        <Font role="font" uri="font:SystemFontFile" size="24"/>
+      </Label>
+    </Group>
+
+    <!-- Boas-vindas / configurações -->
+    <Group id="setup" visible="false">
+      <Poster uri="pkg:/images/tv.png" translation="[1240,300]" width="560" height="364" opacity="0.25"/>
+      <Label id="setupTitle" translation="[160,170]" color="0xE6EDF3FF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="64"/>
+      </Label>
+      <Rectangle translation="[164,262]" width="72" height="6" color="0x5B8CFFFF"/>
+      <Label id="setupText" translation="[160,300]" width="1000" wrap="true" color="0xAEB9C6FF">
+        <Font role="font" uri="font:SystemFontFile" size="30"/>
+      </Label>
+      <Label id="setupError" translation="[160,410]" width="1000" wrap="true" color="0xFF6B6BFF">
+        <Font role="font" uri="font:SystemFontFile" size="26"/>
+      </Label>
+      <ButtonGroup id="setupButtons" translation="[160,480]" minWidth="780" buttonHeight="84"
+                   itemSpacings="[16]" iconUri="" focusedIconUri=""
+                   focusBitmapUri="pkg:/images/btn_focus.9.png"
+                   focusFootprintBitmapUri="pkg:/images/btn_idle.9.png"
+                   textColor="0xAEB9C6FF" focusedTextColor="0xFFFFFFFF">
+        <Font role="textFont" uri="font:SystemFontFile" size="30"/>
+        <Font role="focusedTextFont" uri="font:BoldSystemFontFile" size="30"/>
+      </ButtonGroup>
+      <Label id="setupCurrent" translation="[160,900]" width="1600" color="0x6B7888FF">
+        <Font role="font" uri="font:SystemFontFile" size="22"/>
+      </Label>
+      <Label translation="[160,950]" width="1600" wrap="true" color="0x6B7888FF"
+             text="Dica: no computador, rode  scripts\enviar-lista.ps1  para mandar a lista sem digitar no controle.">
+        <Font role="font" uri="font:SystemFontFile" size="22"/>
+      </Label>
+    </Group>
+
+    <!-- Player -->
+    <Video id="player" width="1920" height="1080" visible="false" enableUI="false"/>
+    <Group id="osd" visible="false">
+      <Rectangle translation="[0,800]" width="1920" height="280" color="0x0B0F14E6"/>
+      <Rectangle translation="[0,800]" width="1920" height="4" color="0x5B8CFFFF"/>
+      <Poster id="osdLogo" translation="[80,846]" width="220" height="150"
+              loadWidth="220" loadHeight="150" loadDisplayMode="scaleToFit"
+              failedBitmapUri="pkg:/images/tv.png"/>
+      <Label id="osdNumber" translation="[340,846]" color="0x5B8CFFFF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="26"/>
+      </Label>
+      <Label id="osdTitle" translation="[340,884]" width="1080" color="0xFFFFFFFF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="52"/>
+      </Label>
+      <Label id="osdGroup" translation="[340,958]" width="1080" color="0xAEB9C6FF">
+        <Font role="font" uri="font:SystemFontFile" size="28"/>
+      </Label>
+      <Label id="osdStatus" translation="[1440,850]" width="400" horizAlign="right" color="0x5B8CFFFF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="28"/>
+      </Label>
+      <Label translation="[1040,1010]" width="800" horizAlign="right" color="0x6B7888FF"
+             text="Cima/Baixo  trocar canal     *  favoritar     Voltar  sair">
+        <Font role="font" uri="font:SystemFontFile" size="22"/>
+      </Label>
+    </Group>
+
+    <!-- Carregando -->
+    <Group id="loading" visible="false">
+      <BusySpinner id="spinner" translation="[912,452]" spinInterval="1"/>
+      <Label id="loadingText" translation="[0,580]" width="1920" horizAlign="center" color="0xAEB9C6FF">
+        <Font role="font" uri="font:SystemFontFile" size="30"/>
+      </Label>
+    </Group>
+
+    <!-- Aviso rápido -->
+    <Group id="toast" visible="false" translation="[660,60]">
+      <Poster uri="pkg:/images/round.9.png" width="600" height="72" blendColor="0x1E2733FF"/>
+      <Label id="toastText" width="600" height="72" horizAlign="center" vertAlign="center" color="0xFFFFFFFF">
+        <Font role="font" uri="font:SystemFontFile" size="26"/>
+      </Label>
+    </Group>
+
+    <Timer id="osdTimer" duration="5"/>
+    <Timer id="toastTimer" duration="2.5"/>
+    <Timer id="clockTimer" duration="20" repeat="true"/>
+  </children>
+</component>

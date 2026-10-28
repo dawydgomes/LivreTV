@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Baixa e interpreta a lista M3U em segundo plano -->
+<component name="PlaylistTask" extends="Task">
+  <interface>
+    <field id="url" type="string"/>
+    <field id="favorites" type="array"/>
+    <field id="content" type="node"/>
+    <field id="favLoc" type="assocarray"/>
+    <field id="error" type="string"/>
+    <field id="done" type="boolean" alwaysNotify="true"/>
+  </interface>
+  <script type="text/brightscript" uri="PlaylistTask.brs"/>
+</component>

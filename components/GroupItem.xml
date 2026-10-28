@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item da lista de categorias: nome à esquerda, quantidade à direita -->
+<component name="GroupItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContent"/>
+    <field id="focusPercent" type="float" onChange="onFocus"/>
+    <field id="listHasFocus" type="boolean" onChange="onFocus"/>
+  </interface>
+  <script type="text/brightscript" uri="GroupItem.brs"/>
+  <children>
+    <Poster id="bg" uri="pkg:/images/round.9.png" width="420" height="62" blendColor="0x5B8CFFFF" opacity="0"/>
+    <Label id="title" translation="[24,0]" width="300" height="62" vertAlign="center" color="0xAEB9C6FF">
+      <Font role="font" uri="font:SystemFontFile" size="28"/>
+    </Label>
+    <Label id="count" translation="[316,0]" width="84" height="62" horizAlign="right" vertAlign="center" color="0x6B7888FF">
+      <Font role="font" uri="font:SystemFontFile" size="22"/>
+    </Label>
+  </children>
+</component>

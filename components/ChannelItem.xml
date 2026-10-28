@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cartão de canal da grade: logo + nome + estrela de favorito -->
+<component name="ChannelItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContent"/>
+    <field id="focusPercent" type="float" onChange="onFocus"/>
+    <field id="gridHasFocus" type="boolean" onChange="onFocus"/>
+  </interface>
+  <script type="text/brightscript" uri="ChannelItem.brs"/>
+  <script type="text/brightscript" uri="Utils.brs"/>
+  <children>
+    <Poster id="card" uri="pkg:/images/round.9.png" width="300" height="232" blendColor="0x19212CFF"/>
+    <Poster id="ring" uri="pkg:/images/ring.9.png" width="300" height="232" blendColor="0x5B8CFFFF" opacity="0"/>
+    <Poster id="logo" translation="[40,24]" width="220" height="140"
+            loadWidth="220" loadHeight="140" loadDisplayMode="scaleToFit"
+            loadingBitmapUri="pkg:/images/tv.png" failedBitmapUri="pkg:/images/tv.png"/>
+    <Label id="name" translation="[16,176]" width="268" height="40" horizAlign="center" vertAlign="center" color="0xAEB9C6FF">
+      <Font role="font" uri="font:SystemFontFile" size="24"/>
+    </Label>
+    <Poster id="fav" uri="pkg:/images/star.png" translation="[252,12]" width="36" height="36" visible="false"/>
+  </children>
+</component>
