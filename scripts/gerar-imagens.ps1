@@ -132,14 +132,4 @@ $pen.EndCap = 'Round'
 $c.G.DrawArc($pen, 8, 8, 80, 80, 0, 280)
 Save-Canvas $c 'spinner.png'
 
-# Estrela de favorito
-$c = New-Canvas 40 40
-$pts = for ($i = 0; $i -lt 10; $i++) {
-    $r = if ($i % 2 -eq 0) { 19 } else { 8 }
-    $a = [Math]::PI * (-90 + $i * 36) / 180
-    [System.Drawing.PointF]::new(20 + $r * [Math]::Cos($a), 21 + $r * [Math]::Sin($a))
-}
-$c.G.FillPolygon([System.Drawing.SolidBrush]::new((C '#FFC940')), [System.Drawing.PointF[]]$pts)
-Save-Canvas $c 'star.png'
-
 Write-Host "Imagens geradas em $out"

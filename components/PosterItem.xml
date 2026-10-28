@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cartão vertical de filme ou série -->
+<component name="PosterItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContent"/>
+    <field id="focusPercent" type="float" onChange="onFocus"/>
+    <field id="gridHasFocus" type="boolean" onChange="onFocus"/>
+  </interface>
+  <script type="text/brightscript" uri="PosterItem.brs"/>
+  <script type="text/brightscript" uri="Utils.brs"/>
+  <children>
+    <Poster uri="pkg:/images/round.9.png" width="188" height="282" blendColor="0x19212CFF"/>
+    <Poster id="placeholder" translation="[58,105]" width="72" height="72" blendColor="0x3A4553FF"/>
+    <Poster id="art" width="188" height="282" loadWidth="188" loadHeight="282" loadDisplayMode="scaleToZoom"/>
+    <Poster id="ring" uri="pkg:/images/ring.9.png" width="188" height="282" blendColor="0x5B8CFFFF" opacity="0"/>
+    <Group id="badge" translation="[10,10]" visible="false">
+      <Poster uri="pkg:/images/round.9.png" width="90" height="34" blendColor="0x0B0F14E6"/>
+      <Label id="badgeText" width="90" height="34" horizAlign="center" vertAlign="center" color="0xE6EDF3FF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="18"/>
+      </Label>
+    </Group>
+    <Label id="title" translation="[4,288]" width="180" height="30" horizAlign="center" vertAlign="center" color="0xAEB9C6FF">
+      <Font role="font" uri="font:SystemFontFile" size="22"/>
+    </Label>
+  </children>
+</component>

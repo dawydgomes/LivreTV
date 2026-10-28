@@ -5,9 +5,13 @@
     <field id="url" type="string"/>
     <field id="favorites" type="array"/>
     <field id="content" type="node"/>
+    <field id="movies" type="node"/>
+    <field id="series" type="node"/>
+    <field id="counts" type="assocarray"/>
     <field id="favLoc" type="assocarray"/>
     <field id="error" type="string"/>
     <field id="done" type="boolean" alwaysNotify="true"/>
   </interface>
   <script type="text/brightscript" uri="PlaylistTask.brs"/>
+  <script type="text/brightscript" uri="Utils.brs"/>
 </component>

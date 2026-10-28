@@ -9,59 +9,133 @@
   <children>
     <Rectangle id="bg" width="1920" height="1080" color="0x0B0F14FF"/>
 
-    <!-- Navegação: categorias à esquerda, canais à direita -->
+    <!-- Navegação: abas no topo, categorias à esquerda, conteúdo à direita -->
     <Group id="browse" visible="false">
       <Rectangle width="500" height="1080" color="0x10151CFF"/>
       <Label text="LivreTV" translation="[60,52]" color="0xE6EDF3FF">
         <Font role="font" uri="font:BoldSystemFontFile" size="48"/>
       </Label>
       <Rectangle translation="[62,118]" width="56" height="6" color="0x5B8CFFFF"/>
-      <Label text="CATEGORIAS" translation="[62,152]" color="0x6B7888FF">
+      <Label id="categoriesLabel" text="CATEGORIAS" translation="[62,170]" color="0x6B7888FF">
         <Font role="font" uri="font:SystemFontFile" size="22"/>
       </Label>
-      <MarkupList id="groupList" translation="[40,196]" itemComponentName="GroupItem"
-                  itemSize="[420,62]" itemSpacing="[0,6]" numRows="11"
+      <MarkupList id="groupList" translation="[40,214]" itemComponentName="GroupItem"
+                  itemSize="[420,62]" itemSpacing="[0,6]" numRows="10"
                   drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
-      <Label text="*  Configurações" translation="[62,990]" color="0x6B7888FF">
+      <Label id="sideInfo" translation="[62,170]" width="380" wrap="true" color="0x6B7888FF" visible="false">
         <Font role="font" uri="font:SystemFontFile" size="24"/>
       </Label>
 
-      <Label id="groupTitle" translation="[560,52]" width="880" color="0xE6EDF3FF">
-        <Font role="font" uri="font:BoldSystemFontFile" size="48"/>
-      </Label>
-      <Label id="groupInfo" translation="[562,118]" color="0x6B7888FF">
-        <Font role="font" uri="font:SystemFontFile" size="24"/>
-      </Label>
-      <Label id="clock" translation="[1432,60]" width="400" horizAlign="right" color="0xAEB9C6FF">
+      <LayoutGroup id="tabBar" translation="[560,44]" layoutDirection="horiz" itemSpacings="[12]">
+        <TabItem id="tabLive" iconUri="pkg:/images/icons/live_tv.png" text="Ao vivo" tabWidth="210"/>
+        <TabItem id="tabMovies" iconUri="pkg:/images/icons/movie.png" text="Filmes" tabWidth="196"/>
+        <TabItem id="tabSeries" iconUri="pkg:/images/icons/video_library.png" text="Séries" tabWidth="196"/>
+        <TabItem id="tabSettings" iconUri="pkg:/images/icons/settings.png" text="Configurações" tabWidth="300"/>
+      </LayoutGroup>
+      <Label id="clock" translation="[1432,62]" width="400" horizAlign="right" color="0xAEB9C6FF">
         <Font role="font" uri="font:SystemFontFile" size="38"/>
       </Label>
-      <MarkupGrid id="channelGrid" translation="[560,180]" itemComponentName="ChannelItem"
-                  itemSize="[300,232]" itemSpacing="[24,24]" numColumns="4" numRows="3"
-                  drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
-      <Label id="emptyMsg" translation="[560,420]" width="1272" horizAlign="center" wrap="true"
-             color="0x6B7888FF" visible="false">
-        <Font role="font" uri="font:SystemFontFile" size="30"/>
+
+      <Label id="sectionTitle" translation="[560,160]" width="1272" color="0xE6EDF3FF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="44"/>
       </Label>
-      <Label text="OK  Assistir        *  Favoritar        Voltar  Categorias" translation="[562,990]"
-             color="0x6B7888FF">
+      <Label id="groupInfo" translation="[562,216]" color="0x6B7888FF">
         <Font role="font" uri="font:SystemFontFile" size="24"/>
       </Label>
+
+      <MarkupGrid id="liveGrid" translation="[560,270]" itemComponentName="ChannelItem"
+                  itemSize="[300,200]" itemSpacing="[24,24]" numColumns="4" numRows="3"
+                  drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
+      <MarkupGrid id="posterGrid" translation="[560,270]" itemComponentName="PosterItem"
+                  itemSize="[188,318]" itemSpacing="[28,24]" numColumns="6" numRows="2"
+                  drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" visible="false"/>
+
+      <Group id="empty" visible="false">
+        <Poster id="emptyIcon" translation="[1148,430]" width="96" height="96" blendColor="0x3A4553FF"/>
+        <Label id="emptyMsg" translation="[560,556]" width="1272" horizAlign="center" wrap="true" color="0x6B7888FF">
+          <Font role="font" uri="font:SystemFontFile" size="30"/>
+        </Label>
+      </Group>
+
+      <!-- Configurações -->
+      <Group id="settingsPanel" visible="false">
+        <Poster uri="pkg:/images/icons/link.png" translation="[560,284]" width="40" height="40" blendColor="0x5B8CFFFF"/>
+        <Label text="Lista atual" translation="[624,274]" color="0x6B7888FF">
+          <Font role="font" uri="font:SystemFontFile" size="22"/>
+        </Label>
+        <Label id="setUrl" translation="[624,302]" width="1200" color="0xE6EDF3FF">
+          <Font role="font" uri="font:SystemFontFile" size="28"/>
+        </Label>
+        <Poster uri="pkg:/images/icons/playlist_play.png" translation="[560,384]" width="40" height="40" blendColor="0x5B8CFFFF"/>
+        <Label text="Conteúdo da lista" translation="[624,374]" color="0x6B7888FF">
+          <Font role="font" uri="font:SystemFontFile" size="22"/>
+        </Label>
+        <Label id="setContent" translation="[624,402]" width="1200" color="0xE6EDF3FF">
+          <Font role="font" uri="font:SystemFontFile" size="28"/>
+        </Label>
+        <Poster uri="pkg:/images/icons/star.png" translation="[560,484]" width="40" height="40" blendColor="0x5B8CFFFF"/>
+        <Label text="Favoritos" translation="[624,474]" color="0x6B7888FF">
+          <Font role="font" uri="font:SystemFontFile" size="22"/>
+        </Label>
+        <Label id="setFavs" translation="[624,502]" width="1200" color="0xE6EDF3FF">
+          <Font role="font" uri="font:SystemFontFile" size="28"/>
+        </Label>
+        <ButtonGroup id="settingsButtons" translation="[560,600]" minWidth="780" buttonHeight="76"
+                     itemSpacings="[14]" iconUri="" focusedIconUri=""
+                     focusBitmapUri="pkg:/images/btn_focus.9.png"
+                     focusFootprintBitmapUri="pkg:/images/btn_idle.9.png"
+                     textColor="0xAEB9C6FF" focusedTextColor="0xFFFFFFFF">
+          <Font role="textFont" uri="font:SystemFontFile" size="28"/>
+          <Font role="focusedTextFont" uri="font:BoldSystemFontFile" size="28"/>
+        </ButtonGroup>
+        <Label id="settingsError" translation="[560,880]" width="1272" wrap="true" color="0xFF6B6BFF">
+          <Font role="font" uri="font:SystemFontFile" size="24"/>
+        </Label>
+        <Label translation="[560,930]" width="1272" color="0x6B7888FF"
+               text="Dica: no computador, rode  scripts\enviar-lista.ps1  para mandar a lista sem digitar no controle.">
+          <Font role="font" uri="font:SystemFontFile" size="22"/>
+        </Label>
+      </Group>
+
+      <KeyHints id="hints" translation="[562,1010]"/>
     </Group>
 
-    <!-- Boas-vindas / configurações -->
-    <Group id="setup" visible="false">
+    <!-- Episódios de uma série -->
+    <Group id="seriesView" visible="false">
+      <Poster uri="pkg:/images/round.9.png" translation="[120,170]" width="380" height="570" blendColor="0x19212CFF"/>
+      <Poster uri="pkg:/images/icons/video_library.png" translation="[262,407]" width="96" height="96" blendColor="0x3A4553FF"/>
+      <Poster id="seriesPoster" translation="[120,170]" width="380" height="570"
+              loadWidth="380" loadHeight="570" loadDisplayMode="scaleToZoom"/>
+      <Label id="seriesGroup" translation="[580,170]" color="0x5B8CFFFF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="24"/>
+      </Label>
+      <Label id="seriesTitle" translation="[580,206]" width="1220" color="0xFFFFFFFF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="56"/>
+      </Label>
+      <Label id="seriesMeta" translation="[582,282]" color="0x6B7888FF">
+        <Font role="font" uri="font:SystemFontFile" size="26"/>
+      </Label>
+      <MarkupList id="episodeList" translation="[560,350]" itemComponentName="EpisodeItem"
+                  itemSize="[1240,84]" itemSpacing="[0,8]" numRows="6"
+                  drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
+      <KeyHints id="seriesHints" translation="[562,1010]"/>
+    </Group>
+
+    <!-- Primeiro uso -->
+    <Group id="welcome" visible="false">
       <Poster uri="pkg:/images/tv.png" translation="[1240,300]" width="560" height="364" opacity="0.25"/>
-      <Label id="setupTitle" translation="[160,170]" color="0xE6EDF3FF">
+      <Label text="Bem-vindo ao LivreTV" translation="[160,170]" color="0xE6EDF3FF">
         <Font role="font" uri="font:BoldSystemFontFile" size="64"/>
       </Label>
       <Rectangle translation="[164,262]" width="72" height="6" color="0x5B8CFFFF"/>
-      <Label id="setupText" translation="[160,300]" width="1000" wrap="true" color="0xAEB9C6FF">
+      <Label translation="[160,300]" width="1000" wrap="true" color="0xAEB9C6FF"
+             text="Seu player de IPTV gratuito. Adicione o endereço (URL) de uma lista M3U para começar. Canais, filmes e séries ficam separados automaticamente.">
         <Font role="font" uri="font:SystemFontFile" size="30"/>
       </Label>
-      <Label id="setupError" translation="[160,410]" width="1000" wrap="true" color="0xFF6B6BFF">
+      <Label id="welcomeError" translation="[160,440]" width="1000" wrap="true" color="0xFF6B6BFF">
         <Font role="font" uri="font:SystemFontFile" size="26"/>
       </Label>
-      <ButtonGroup id="setupButtons" translation="[160,480]" minWidth="780" buttonHeight="84"
+      <ButtonGroup id="welcomeButtons" translation="[160,520]" minWidth="780" buttonHeight="84"
                    itemSpacings="[16]" iconUri="" focusedIconUri=""
                    focusBitmapUri="pkg:/images/btn_focus.9.png"
                    focusFootprintBitmapUri="pkg:/images/btn_idle.9.png"
@@ -69,10 +143,7 @@
         <Font role="textFont" uri="font:SystemFontFile" size="30"/>
         <Font role="focusedTextFont" uri="font:BoldSystemFontFile" size="30"/>
       </ButtonGroup>
-      <Label id="setupCurrent" translation="[160,900]" width="1600" color="0x6B7888FF">
-        <Font role="font" uri="font:SystemFontFile" size="22"/>
-      </Label>
-      <Label translation="[160,950]" width="1600" wrap="true" color="0x6B7888FF"
+      <Label translation="[160,950]" width="1600" color="0x6B7888FF"
              text="Dica: no computador, rode  scripts\enviar-lista.ps1  para mandar a lista sem digitar no controle.">
         <Font role="font" uri="font:SystemFontFile" size="22"/>
       </Label>
@@ -98,10 +169,7 @@
       <Label id="osdStatus" translation="[1440,850]" width="400" horizAlign="right" color="0x5B8CFFFF">
         <Font role="font" uri="font:BoldSystemFontFile" size="28"/>
       </Label>
-      <Label translation="[1040,1010]" width="800" horizAlign="right" color="0x6B7888FF"
-             text="Cima/Baixo  trocar canal     *  favoritar     Voltar  sair">
-        <Font role="font" uri="font:SystemFontFile" size="22"/>
-      </Label>
+      <KeyHints id="osdHints" translation="[1840,1020]" horizAlignment="right"/>
     </Group>
 
     <!-- Carregando -->

@@ -1,15 +1,24 @@
 # LivreTV
 
-Player de IPTV gratuito para Roku. O app não vem com canais: você adiciona o endereço de uma lista **M3U** (do seu provedor, ou uma lista pública de canais abertos) e ele organiza tudo por categoria.
+Player de IPTV gratuito para Roku. O app não vem com canais: você adiciona o endereço de uma lista **M3U** (do seu provedor, ou uma lista pública de canais abertos) e ele separa tudo em **Ao vivo**, **Filmes** e **Séries**.
 
 ## O que já funciona
 
-- Categorias na lateral (a partir do `group-title` da lista) e grade de canais com logo
-- Favoritos (botão `*` no controle), salvos no aparelho
-- Player em tela cheia: **Cima/Baixo** trocam de canal, **OK** mostra as informações, **Play** pausa
+- Abas no topo: **Ao vivo**, **Filmes**, **Séries** e **Configurações**
+- Categorias na lateral (a partir do `group-title` da lista), com ícone escolhido pelo nome da categoria
+- Ao vivo: grade de canais com logo, favoritos (botão `*`), troca de canal com **Cima/Baixo** no player
+- Filmes: grade de pôsteres; o player usa a barra nativa do Roku (avançar, voltar, pausar)
+- Séries: episódios agrupados por série (reconhece `S01E02`, `S1 E2`...), com o próximo episódio tocando sozinho
+- Configurações: lista atual, quantos canais/filmes/séries ela tem, trocar ou recarregar a lista
 - Tenta `.m3u8` automaticamente quando o link é `.ts` (padrão de muitos servidores)
 - Respeita `#EXTVLCOPT:http-user-agent` e `http-referrer` da lista
 - Lista enviada pelo computador, sem precisar digitar no controle
+
+### Como ele separa canais, filmes e séries
+
+1. Links no padrão Xtream (`/live/`, `/movie/`, `/series/`) dizem o tipo direto.
+2. Fora isso, só vira filme ou série o que aponta para um arquivo de vídeo (`.mp4`, `.mkv`, `.avi`, `.mov`, `.webm`). Categorias como "Filmes e Séries" com links de transmissão continuam em **Ao vivo**.
+3. Arquivos com `S01E02` no nome, ou em categorias com "série"/"temporada", vão para **Séries**. O resto vai para **Filmes**.
 
 ## Instalar no seu Roku (modo desenvolvedor)
 
@@ -32,12 +41,14 @@ O app fica instalado mesmo depois de desligar o Roku, com o nome "LivreTV" na te
 
 | Onde | Botão | Ação |
 |---|---|---|
-| Categorias | `*` | Configurações (trocar ou recarregar a lista) |
-| Grade | `OK` | Assistir |
-| Grade | `*` | Favoritar ou desfavoritar |
-| Player | `Cima` / `Baixo` | Próximo / anterior canal |
-| Player | `*` | Favoritar o canal atual |
-| Player | `Voltar` | Sair do player |
+| Abas | `Esquerda` / `Direita` | Trocar de seção |
+| Abas | `Baixo` ou `OK` | Entrar na seção |
+| Categorias | `*` | Abrir Configurações |
+| Grade | `OK` | Assistir (ou ver episódios, em Séries) |
+| Grade de canais | `*` | Favoritar ou desfavoritar |
+| Player ao vivo | `Cima` / `Baixo` | Próximo / anterior canal |
+| Player ao vivo | `*` | Favoritar o canal atual |
+| Qualquer player | `Voltar` | Sair do player |
 
 ## Estrutura
 
@@ -45,16 +56,26 @@ O app fica instalado mesmo depois de desligar o Roku, com o nome "LivreTV" na te
 manifest                 nome, versão, ícones
 source/main.brs          inicia o app e recebe a lista enviada pelo computador
 components/
-  MainScene.xml/.brs     telas: categorias, grade, player, configurações
-  PlaylistTask.xml/.brs  baixa e interpreta a M3U em segundo plano
-  ChannelItem.xml/.brs   cartão de canal
+  MainScene.xml/.brs     abas, categorias, grades, episódios, player, configurações
+  PlaylistTask.xml/.brs  baixa a M3U e separa em ao vivo / filmes / séries
+  TabItem.xml/.brs       aba do menu superior
   GroupItem.xml/.brs     item da lista de categorias
+  ChannelItem.xml/.brs   cartão de canal ao vivo
+  PosterItem.xml/.brs    cartão vertical de filme ou série
+  EpisodeItem.xml/.brs   linha da lista de episódios
+  KeyHints.xml/.brs      barra de dicas com os botões do controle
   Utils.brs              funções auxiliares
-images/                  geradas por scripts/gerar-imagens.ps1
-scripts/                 instalar, enviar lista, gerar imagens
+images/                  ícone, splash e bordas (scripts/gerar-imagens.ps1)
+images/icons/            ícones Material Symbols (scripts/gerar-icones.mjs)
+scripts/                 instalar, enviar lista, gerar imagens e ícones
 ```
 
-Para mudar cores ou o nome do ícone, edite `scripts/gerar-imagens.ps1` e rode de novo.
+Para mudar cores ou o ícone do app, edite `scripts/gerar-imagens.ps1` e rode de novo.
+Para trocar ou adicionar ícones, edite a lista em `scripts/gerar-icones.mjs` e rode `npm install` e depois `npm run icones`.
+
+## Ícones
+
+Os ícones são do [Material Symbols](https://fonts.google.com/icons) (estilo Rounded), do Google, distribuídos sob a [licença Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 ## Loja do Roku
 
@@ -62,7 +83,8 @@ Para publicar na Channel Store é preciso uma conta de desenvolvedor Roku (gratu
 
 ## Próximos passos
 
-- Busca de canais
+- Busca de canais, filmes e séries
+- Continuar assistindo filmes e episódios de onde parou
 - Guia de programação (EPG / XMLTV)
 - Suporte a login Xtream Codes (servidor + usuário + senha)
 - Várias listas salvas

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barra de dicas: botão do controle (ícone ou texto) + o que ele faz.
+     hints = [{ icon: "asterisk", key: "", text: "Favoritar" }, { icon: "", key: "OK", text: "Assistir" }] -->
+<component name="KeyHints" extends="LayoutGroup">
+  <interface>
+    <field id="hints" type="array" onChange="onHints"/>
+  </interface>
+  <script type="text/brightscript" uri="KeyHints.brs"/>
+  <script type="text/brightscript" uri="Utils.brs"/>
+</component>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Linha da lista de episódios: "T1 · E02" + título -->
+<component name="EpisodeItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContent"/>
+    <field id="focusPercent" type="float" onChange="onFocus"/>
+    <field id="listHasFocus" type="boolean" onChange="onFocus"/>
+  </interface>
+  <script type="text/brightscript" uri="EpisodeItem.brs"/>
+  <children>
+    <Poster id="bg" uri="pkg:/images/round.9.png" width="1240" height="84" blendColor="0x19212CFF"/>
+    <Label id="code" translation="[32,0]" width="170" height="84" vertAlign="center" color="0x5B8CFFFF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="26"/>
+    </Label>
+    <Label id="title" translation="[210,0]" width="990" height="84" vertAlign="center" color="0xAEB9C6FF">
+      <Font role="font" uri="font:SystemFontFile" size="28"/>
+    </Label>
+  </children>
+</component>

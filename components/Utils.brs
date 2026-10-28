@@ -23,12 +23,35 @@ function pad2(n as Integer) as String
     return s
 end function
 
-function countText(n as Integer) as String
-    if n = 1 then return "1 canal"
-    return n.ToStr() + " canais"
+' 1204 -> "1.204"
+function formatCount(n as Integer) as String
+    s = n.ToStr()
+    out = ""
+    while Len(s) > 3
+        out = "." + Right(s, 3) + out
+        s = Left(s, Len(s) - 3)
+    end while
+    return s + out
+end function
+
+function pluralCount(n as Integer, singular as String, plural as String) as String
+    if n = 1 then return "1 " + singular
+    return formatCount(n) + " " + plural
 end function
 
 function logoOr(url as Dynamic) as String
     if hasText(url) then return url
     return "pkg:/images/tv.png"
+end function
+
+' Ícones Material Symbols Rounded gerados por scripts/gerar-icones.mjs
+function iconUri(name as String) as String
+    return "pkg:/images/icons/" + name + ".png"
+end function
+
+function makeFont(uri as String, size as Integer) as Object
+    f = CreateObject("roSGNode", "Font")
+    f.uri = uri
+    f.size = size
+    return f
 end function
