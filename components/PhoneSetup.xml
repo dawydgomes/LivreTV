@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cartão com QR Code para abrir as configurações no celular -->
+<component name="PhoneSetup" extends="Group">
+  <interface>
+    <field id="address" type="string" onChange="onAddress"/>
+  </interface>
+  <script type="text/brightscript" uri="PhoneSetup.brs"/>
+  <children>
+    <Poster uri="pkg:/images/round.9.png" width="440" height="540" blendColor="0x19212CFF"/>
+    <Poster uri="pkg:/images/icons/smartphone.png" translation="[32,30]" width="40" height="40" blendColor="0x5B8CFFFF"/>
+    <Label text="Configure pelo celular" translation="[84,30]" height="40" vertAlign="center" color="0xE6EDF3FF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="28"/>
+    </Label>
+    <QRCode id="qr" translation="[70,94]" boxSize="300"/>
+    <Label text="Aponte a câmera do celular" translation="[32,410]" width="376" horizAlign="center" color="0xE6EDF3FF">
+      <Font role="font" uri="font:SystemFontFile" size="24"/>
+    </Label>
+    <Label id="addressLabel" translation="[32,446]" width="376" horizAlign="center" color="0x5B8CFFFF">
+      <Font role="font" uri="font:SystemFontFile" size="22"/>
+    </Label>
+    <Label text="Celular e TV no mesmo Wi-Fi" translation="[32,488]" width="376" horizAlign="center" color="0x6B7888FF">
+      <Font role="font" uri="font:SystemFontFile" size="20"/>
+    </Label>
+  </children>
+</component>

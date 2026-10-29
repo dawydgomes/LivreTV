@@ -2,10 +2,27 @@ sub init()
     m.top.functionName = "loadPlaylist"
 end sub
 
+' Filmes + episódios guardados no máximo. Listas Xtream completas têm centenas
+' de milhares; acima disso o Roku fica sem memória.
+function maxVod() as Integer
+    return 20000
+end function
+
 sub loadPlaylist()
-    text = download(m.top.url)
-    if text = invalid
-        m.top.error = "Não foi possível baixar a lista. Verifique o endereço e a sua conexão."
+    m.downloadError = "Não foi possível baixar a lista. Verifique o endereço e a sua conexão."
+    url = m.top.url
+    if LCase(Left(url, 4)) = "http"
+        path = download(url)
+    else
+        ' Arquivo enviado pelo celular
+        path = url
+        if not CreateObject("roFileSystem").Exists(path)
+            path = invalid
+            m.downloadError = "O arquivo enviado pelo celular não está mais na TV. Envie de novo pela página do QR Code."
+        end if
+    end if
+    if path = invalid
+        m.top.error = m.downloadError
         m.top.done = true
         return
     end if
@@ -15,10 +32,18 @@ sub loadPlaylist()
         if f.u <> invalid then favSet[f.u] = true
     end for
 
-    result = parseM3U(text, favSet)
+    try
+        result = parseFile(path, favSet)
+    catch e
+        if path <> url then DeleteFile(path)
+        m.top.error = "A TV teve um erro ao ler a lista: " + e.message
+        m.top.done = true
+        return
+    end try
+    if path <> url then DeleteFile(path)
     c = result.counts
     if c.live + c.movies + c.series = 0
-        m.top.error = "A lista foi baixada, mas nada foi encontrado nela."
+        m.top.error = emptyListError(result.sample)
     else
         m.top.error = ""
         m.top.favLoc = result.favLoc
@@ -30,8 +55,8 @@ sub loadPlaylist()
     m.top.done = true
 end sub
 
+' Baixa a lista para um arquivo temporário e devolve o caminho
 function download(url as String) as Dynamic
-    if LCase(Left(url, 4)) <> "http" then return invalid
     path = "tmp:/playlist.m3u"
     port = CreateObject("roMessagePort")
     xfer = CreateObject("roUrlTransfer")
@@ -45,13 +70,32 @@ function download(url as String) as Dynamic
     msg = wait(120000, port)
     if type(msg) <> "roUrlEvent"
         xfer.AsyncCancel()
+        m.downloadError = "O servidor da lista demorou demais para responder."
         return invalid
     end if
-    if msg.GetResponseCode() <> 200 then return invalid
+    code = msg.GetResponseCode()
+    if code <> 200
+        if code > 0
+            m.downloadError = "O servidor da lista recusou o pedido (erro HTTP " + code.ToStr() + "). Confira o endereço, o usuário e a senha."
+        else
+            m.downloadError = "Não foi possível conectar ao servidor da lista (" + msg.GetFailureReason() + ")."
+        end if
+        DeleteFile(path)
+        return invalid
+    end if
+    return path
+end function
 
-    text = ReadAsciiFile(path)
-    DeleteFile(path)
-    return text
+' Explica o que veio no lugar de uma lista M3U
+function emptyListError(text as String) as String
+    t = LCase(Left(text.Trim(), 2000))
+    if t = ""
+        return "O servidor respondeu, mas a lista veio vazia. O acesso pode ter expirado, o usuário e a senha podem estar errados, ou o servidor não aceita listas pedidas pelo Roku."
+    end if
+    if Instr(1, t, "<html") > 0 or Instr(1, t, "<!doctype") > 0
+        return "O servidor devolveu uma página da web em vez de uma lista M3U. O endereço pode estar errado ou o site pode estar bloqueado na sua internet."
+    end if
+    return "A lista foi baixada, mas nenhum canal foi encontrado nela. Início da resposta: " + Left(text.Trim(), 80)
 end function
 
 ' Separa a lista em três árvores:
@@ -59,88 +103,124 @@ end function
 '   filmes:  categoria > filme
 '   séries:  categoria > série > episódio
 ' favLoc guarda onde cada canal favorito ficou: url -> [categoria, posição]
-function parseM3U(text as String, favSet as Object) as Object
-    live = newSection()
-    movies = newSection()
-    series = newSection()
-    shows = {}
-    favLoc = {}
-    counts = { live: 0, movies: 0, series: 0, episodes: 0 }
-    epRegex = CreateObject("roRegex", "^(.*?)[\s._|:-]*[Ss](\d{1,2})[\s._-]*[Ee](\d{1,3})(.*)$", "")
-    info = invalid
-    headers = []
+' O arquivo é lido em pedaços: ReadAsciiFile devolve vazio para listas grandes.
+function parseFile(path as String, favSet as Object) as Object
+    p = {
+        live: newSection(), movies: newSection(), series: newSection(),
+        shows: {}, favLoc: {}, favSet: favSet, extinf: "", extgrp: "", headers: [], sample: "",
+        counts: { live: 0, movies: 0, series: 0, episodes: 0, skipped: 0 },
+        epRegex: CreateObject("roRegex", "^(.*?)[\s._|:-]*[Ss](\d{1,2})[\s._-]*[Ee](\d{1,3})(.*)$", "")
+    }
+    st = CreateObject("roFileSystem").Stat(path)
+    size = 0
+    if st <> invalid and st.size <> invalid then size = st.size
+    chunkSize = 1048576
+    offset = 0
+    chunk = CreateObject("roByteArray")
+    while offset < size
+        chunk.ReadFile(path, offset, chunkSize)
+        if chunk.Count() = 0 then exit while
+        ' Termina o pedaço no último fim de linha, para não partir linhas nem acentos
+        if offset + chunk.Count() < size
+            while chunk.Count() > 0 and chunk[chunk.Count() - 1] <> 10
+                chunk.Pop()
+            end while
+            if chunk.Count() = 0 then chunk.ReadFile(path, offset, chunkSize)
+        end if
+        text = chunk.ToAsciiString()
+        if p.sample = "" then p.sample = Left(text, 2000)
+        for each raw in text.Split(Chr(10))
+            parseLine(p, raw)
+        end for
+        offset = offset + chunk.Count()
+        m.top.progress = Int(offset * 100.0 / size)
+    end while
+    return p
+end function
 
-    for each raw in text.Split(Chr(10))
-        line = raw.Trim()
-        if line = ""
-            ' linha vazia
-        else if Left(line, 8) = "#EXTINF:"
-            info = parseExtInf(line)
-            headers = []
-        else if Left(line, 8) = "#EXTGRP:"
-            if info <> invalid and info.group = "" then info.group = Mid(line, 9).Trim()
-        else if Left(line, 11) = "#EXTVLCOPT:"
-            opt = Mid(line, 12)
-            lo = LCase(opt)
-            if Left(lo, 16) = "http-user-agent=" then headers.Push("User-Agent:" + Mid(opt, 17))
-            if Left(lo, 14) = "http-referrer=" then headers.Push("Referer:" + Mid(opt, 15))
-        else if Instr(1, line, "://") > 0 and Left(line, 1) <> "#"
-            if info = invalid then info = { name: line, logo: "", group: "" }
-            ep = epRegex.Match(info.name)
-            kind = classify(line, info.group, ep.Count() > 0)
-            groupName = cleanGroup(info.group)
+sub parseLine(p as Object, raw as String)
+    line = raw.Trim()
+    if line = ""
+        ' linha vazia
+    else if Left(line, 8) = "#EXTINF:"
+        ' Só é interpretada se o item entrar na lista
+        p.extinf = line
+        p.extgrp = ""
+        p.headers = []
+    else if Left(line, 8) = "#EXTGRP:"
+        p.extgrp = Mid(line, 9).Trim()
+    else if Left(line, 11) = "#EXTVLCOPT:"
+        opt = Mid(line, 12)
+        lo = LCase(opt)
+        if Left(lo, 16) = "http-user-agent=" then p.headers.Push("User-Agent:" + Mid(opt, 17))
+        if Left(lo, 14) = "http-referrer=" then p.headers.Push("Referer:" + Mid(opt, 15))
+    else if Instr(1, line, "://") > 0 and Left(line, 1) <> "#"
+        if p.counts.movies + p.counts.episodes >= maxVod()
+            if classify(line, "", false) <> "live"
+                p.counts.skipped = p.counts.skipped + 1
+                p.extinf = ""
+                p.headers = []
+                return
+            end if
+        end if
+        if p.extinf <> ""
+            info = parseExtInf(p.extinf)
+        else
+            info = { name: line, logo: "", group: "" }
+        end if
+        if info.group = "" then info.group = p.extgrp
+        ep = p.epRegex.Match(info.name)
+        kind = classify(line, info.group, ep.Count() > 0)
+        groupName = cleanGroup(info.group)
 
-            if kind = "live"
-                g = sectionGroup(live, groupName)
-                ch = g.node.createChild("ContentNode")
-                fillItem(ch, info.name, line, info.logo, headers)
-                counts.live = counts.live + 1
-                if favSet.DoesExist(line)
-                    ch.addFields({ isFav: true })
-                    favLoc[line] = [g.idx, g.node.getChildCount() - 1]
-                end if
-            else if kind = "movie"
-                g = sectionGroup(movies, groupName)
-                fillItem(g.node.createChild("ContentNode"), info.name, line, info.logo, headers)
-                counts.movies = counts.movies + 1
-            else
-                g = sectionGroup(series, groupName)
-                showName = info.name
-                season = 1
-                epNum = 0
-                rest = ""
-                if ep.Count() > 0
-                    if ep[1].Trim() <> "" then showName = ep[1].Trim()
-                    season = ep[2].ToInt()
-                    epNum = ep[3].ToInt()
-                    rest = cleanTitle(ep[4])
-                end if
-
-                key = groupName + "|" + LCase(showName)
-                show = shows[key]
-                if show = invalid
-                    show = g.node.createChild("ContentNode")
-                    show.title = showName
-                    show.hdPosterUrl = info.logo
-                    shows[key] = show
-                    counts.series = counts.series + 1
-                end if
-
-                if epNum = 0 then epNum = show.getChildCount() + 1
-                if rest = "" then rest = "Episódio " + epNum.ToStr()
-                epNode = show.createChild("ContentNode")
-                fillItem(epNode, rest, line, info.logo, headers)
-                epNode.shortDescriptionLine1 = "T" + season.ToStr() + " · E" + pad2(epNum)
-                counts.episodes = counts.episodes + 1
+        if kind = "live"
+            g = sectionGroup(p.live, groupName)
+            ch = g.node.createChild("ContentNode")
+            fillItem(ch, info.name, line, info.logo, p.headers)
+            p.counts.live = p.counts.live + 1
+            if p.favSet.DoesExist(line)
+                ch.addFields({ isFav: true })
+                p.favLoc[line] = [g.idx, g.node.getChildCount() - 1]
+            end if
+        else if kind = "movie"
+            g = sectionGroup(p.movies, groupName)
+            fillItem(g.node.createChild("ContentNode"), info.name, line, info.logo, p.headers)
+            p.counts.movies = p.counts.movies + 1
+        else
+            g = sectionGroup(p.series, groupName)
+            showName = info.name
+            season = 1
+            epNum = 0
+            rest = ""
+            if ep.Count() > 0
+                if ep[1].Trim() <> "" then showName = ep[1].Trim()
+                season = ep[2].ToInt()
+                epNum = ep[3].ToInt()
+                rest = cleanTitle(ep[4])
             end if
 
-            info = invalid
-            headers = []
-        end if
-    end for
+            key = groupName + "|" + LCase(showName)
+            show = p.shows[key]
+            if show = invalid
+                show = g.node.createChild("ContentNode")
+                show.title = showName
+                show.hdPosterUrl = info.logo
+                p.shows[key] = show
+                p.counts.series = p.counts.series + 1
+            end if
 
-    return { live: live, movies: movies, series: series, favLoc: favLoc, counts: counts }
-end function
+            if epNum = 0 then epNum = show.getChildCount() + 1
+            if rest = "" then rest = "Episódio " + epNum.ToStr()
+            epNode = show.createChild("ContentNode")
+            fillItem(epNode, rest, line, info.logo, p.headers)
+            epNode.shortDescriptionLine1 = "T" + season.ToStr() + " · E" + pad2(epNum)
+            p.counts.episodes = p.counts.episodes + 1
+        end if
+
+        p.extinf = ""
+        p.headers = []
+    end if
+end sub
 
 ' Decide se a entrada é canal ao vivo, filme ou episódio de série.
 ' Servidores Xtream usam /movie/ e /series/ na URL. Nas outras listas,

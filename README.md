@@ -12,6 +12,7 @@ Player de IPTV gratuito para Roku. O app não vem com canais: você adiciona o e
 - Configurações: lista atual, quantos canais/filmes/séries ela tem, trocar ou recarregar a lista
 - Tenta `.m3u8` automaticamente quando o link é `.ts` (padrão de muitos servidores)
 - Respeita `#EXTVLCOPT:http-user-agent` e `http-referrer` da lista
+- Configuração pelo celular: a TV mostra um QR Code, você abre a página no navegador e cola o link da lista ou envia o arquivo `.m3u`
 - Lista enviada pelo computador, sem precisar digitar no controle
 
 ### Como ele separa canais, filmes e séries
@@ -29,7 +30,13 @@ Player de IPTV gratuito para Roku. O app não vem com canais: você adiciona o e
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1 -RokuIP 192.168.0.50 -Senha SUA_SENHA
    ```
-3. **Envie sua lista** (opcional; também dá para digitar no app):
+3. **Configure a lista pelo celular**: na tela de boas-vindas ou em **Configurações**, aponte a câmera do celular para o QR Code. Abre uma página onde você cola o link da lista e manda para a TV. O celular precisa estar no mesmo Wi-Fi; se preferir, digite no navegador o endereço que aparece embaixo do código (ex.: `192.168.0.50:8888`).
+
+   Se o servidor da lista não entregar para o Roku (alguns só respondem a certos apps), baixe a lista no navegador do celular e use **Enviar arquivo para a TV** na mesma página (até 100 MB). O arquivo fica guardado no cache do Roku; se o sistema limpar o cache, é só enviar de novo.
+
+   Listas Xtream completas costumam ter centenas de milhares de filmes e episódios, mais do que o Roku aguenta na memória. O LivreTV carrega todos os canais ao vivo e os primeiros 20.000 filmes e episódios (`maxVod` em `PlaylistTask.brs`). Quando a lista passa pelo celular, ele já faz esse corte e tira atributos sem uso antes de enviar, e a TV recebe um arquivo bem menor.
+
+   Também dá para mandar a lista pelo computador:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\enviar-lista.ps1 -RokuIP 192.168.0.50 -Url "http://seu-provedor/lista.m3u"
    ```
@@ -64,7 +71,11 @@ components/
   PosterItem.xml/.brs    cartão vertical de filme ou série
   EpisodeItem.xml/.brs   linha da lista de episódios
   KeyHints.xml/.brs      barra de dicas com os botões do controle
+  WebConfigTask.xml/.brs servidor HTTP local (porta 8888) da configuração pelo celular
+  PhoneSetup.xml/.brs    cartão com o QR Code da configuração pelo celular
+  QRCode.xml/.brs        gerador de QR Code em BrightScript
   Utils.brs              funções auxiliares
+web/index.html           página aberta no celular
 images/                  ícone, splash e bordas (scripts/gerar-imagens.ps1)
 images/icons/            ícones Material Symbols (scripts/gerar-icones.mjs)
 scripts/                 instalar, enviar lista, gerar imagens e ícones

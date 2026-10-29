@@ -88,13 +88,10 @@
           <Font role="textFont" uri="font:SystemFontFile" size="28"/>
           <Font role="focusedTextFont" uri="font:BoldSystemFontFile" size="28"/>
         </ButtonGroup>
-        <Label id="settingsError" translation="[560,880]" width="1272" wrap="true" color="0xFF6B6BFF">
+        <Label id="settingsError" translation="[560,880]" width="780" wrap="true" color="0xFF6B6BFF">
           <Font role="font" uri="font:SystemFontFile" size="24"/>
         </Label>
-        <Label translation="[560,930]" width="1272" color="0x6B7888FF"
-               text="Dica: no computador, rode  scripts\enviar-lista.ps1  para mandar a lista sem digitar no controle.">
-          <Font role="font" uri="font:SystemFontFile" size="22"/>
-        </Label>
+        <PhoneSetup id="settingsPhone" translation="[1384,456]" visible="false"/>
       </Group>
 
       <KeyHints id="hints" translation="[562,1010]"/>
@@ -123,7 +120,7 @@
 
     <!-- Primeiro uso -->
     <Group id="welcome" visible="false">
-      <Poster uri="pkg:/images/tv.png" translation="[1240,300]" width="560" height="364" opacity="0.25"/>
+      <PhoneSetup id="welcomePhone" translation="[1324,170]" visible="false"/>
       <Label text="Bem-vindo ao LivreTV" translation="[160,170]" color="0xE6EDF3FF">
         <Font role="font" uri="font:BoldSystemFontFile" size="64"/>
       </Label>
@@ -143,10 +140,6 @@
         <Font role="textFont" uri="font:SystemFontFile" size="30"/>
         <Font role="focusedTextFont" uri="font:BoldSystemFontFile" size="30"/>
       </ButtonGroup>
-      <Label translation="[160,950]" width="1600" color="0x6B7888FF"
-             text="Dica: no computador, rode  scripts\enviar-lista.ps1  para mandar a lista sem digitar no controle.">
-        <Font role="font" uri="font:SystemFontFile" size="22"/>
-      </Label>
     </Group>
 
     <!-- Player -->

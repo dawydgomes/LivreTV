@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Página de configuração servida na rede local, aberta pelo celular via QR Code -->
+<component name="WebConfigTask" extends="Task">
+  <interface>
+    <!-- http://<ip-do-roku>:<porta>/, ou vazio se o servidor não subiu -->
+    <field id="address" type="string"/>
+    <!-- { state: "none" | "loading" | "ok" | "error", url, message }, preenchido pela MainScene -->
+    <field id="status" type="assocarray"/>
+    <!-- { action: "url" | "sample" | "reload", url } vindo do celular -->
+    <field id="request" type="assocarray" alwaysNotify="true"/>
+  </interface>
+  <script type="text/brightscript" uri="WebConfigTask.brs"/>
+</component>

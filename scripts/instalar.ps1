@@ -18,7 +18,7 @@ if (Test-Path $zipPath) { Remove-Item $zipPath }
 # Compress-Archive do PowerShell 5 grava caminhos com "\", que o Roku rejeita
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, 'Create')
 try {
-    foreach ($item in 'manifest', 'source', 'components', 'images') {
+    foreach ($item in 'manifest', 'source', 'components', 'images', 'web') {
         $files = Get-ChildItem (Join-Path $root $item) -Recurse -File
         foreach ($f in $files) {
             $entry = $f.FullName.Substring($root.Length + 1).Replace('\', '/')

@@ -40,6 +40,7 @@ sub init()
     m.welcome = m.top.findNode("welcome")
     m.welcomeError = m.top.findNode("welcomeError")
     m.welcomeButtons = m.top.findNode("welcomeButtons")
+    m.phoneCards = [m.top.findNode("welcomePhone"), m.top.findNode("settingsPhone")]
 
     m.player = m.top.findNode("player")
     m.osd = m.top.findNode("osd")
@@ -103,6 +104,12 @@ sub init()
     m.attempts = []
     m.attemptIdx = 0
     m.vod = invalid
+
+    ' Página de configuração para o celular
+    m.web = CreateObject("roSGNode", "WebConfigTask")
+    m.web.observeField("address", "onWebAddress")
+    m.web.observeField("request", "onWebRequest")
+    m.web.control = "run"
 end sub
 
 function hint(icon as String, key as String, text as String) as Object
@@ -128,6 +135,7 @@ sub loadSavedPlaylist()
     if hasText(url)
         loadPlaylist(url)
     else
+        setWebStatus("none", "")
         showWelcome("")
     end if
 end sub
@@ -138,21 +146,34 @@ sub savePlaylistAndLoad(url as String)
 end sub
 
 sub loadPlaylist(url as String)
-    if m.task <> invalid then m.task.unobserveField("done")
+    if m.task <> invalid
+        m.task.unobserveField("done")
+        m.task.unobserveField("progress")
+    end if
     m.loadingText.text = "Carregando sua lista..."
+    setWebStatus("loading", "Carregando a lista na TV...")
     showView("loading")
     m.top.setFocus(true)
     m.task = CreateObject("roSGNode", "PlaylistTask")
     m.task.url = url
     m.task.favorites = loadFavorites()
     m.task.observeField("done", "onPlaylistLoaded")
+    m.task.observeField("progress", "onPlaylistProgress")
     m.task.control = "run"
+end sub
+
+sub onPlaylistProgress()
+    if m.task = invalid then return
+    pct = m.task.progress.ToStr() + "%"
+    m.loadingText.text = "Carregando sua lista... " + pct
+    setWebStatus("loading", "Carregando a lista na TV... " + pct)
 end sub
 
 sub onPlaylistLoaded()
     task = m.task
     m.task = invalid
     if hasText(task.error)
+        setWebStatus("error", task.error)
         if m.roots.live <> invalid
             ' Já existe uma lista carregada: mostra o erro nas Configurações
             showView("browse")
@@ -167,6 +188,9 @@ sub onPlaylistLoaded()
 
     m.roots = { live: task.content, movies: task.movies, series: task.series }
     m.counts = task.counts
+    msg = "Pronto na TV: " + countsText(m.counts)
+    if m.counts.skipped > 0 then msg = msg + ". A lista é grande demais para o Roku: " + formatCount(m.counts.skipped) + " filmes e episódios ficaram de fora."
+    setWebStatus("ok", msg)
     m.favLoc = task.favLoc
     buildFavNode()
     m.lists = { live: buildList("live"), movies: buildList("movies"), series: buildList("series") }
@@ -712,19 +736,66 @@ end sub
 ' ---------- Configurações ----------
 
 sub refreshSettings()
-    url = regRead("playlist")
-    if hasText(url)
-        m.setUrl.text = url
+    label = playlistLabel()
+    if label <> ""
+        m.setUrl.text = label
     else
         m.setUrl.text = "Nenhuma lista configurada"
     end if
-    c = m.counts
-    if c <> invalid
-        m.setContent.text = pluralCount(c.live, "canal", "canais") + "   ·   " + pluralCount(c.movies, "filme", "filmes") + "   ·   " + pluralCount(c.series, "série", "séries")
-    end if
+    if m.counts <> invalid then m.setContent.text = countsText(m.counts)
     n = 0
     if m.favNode <> invalid then n = m.favNode.getChildCount()
     m.setFavs.text = pluralCount(n, "canal favorito", "canais favoritos")
+end sub
+
+function countsText(c as Object) as String
+    return pluralCount(c.live, "canal", "canais") + "   ·   " + pluralCount(c.movies, "filme", "filmes") + "   ·   " + pluralCount(c.series, "série", "séries")
+end function
+
+function isPlaylistUrl(url as String) as Boolean
+    return LCase(Left(url, 4)) = "http" and Instr(1, url, "://") > 0 and Len(url) > 10
+end function
+
+' Endereço da lista, ou o nome do arquivo quando ela veio do celular
+function playlistLabel() as String
+    url = regRead("playlist")
+    if not hasText(url) then return ""
+    if isPlaylistUrl(url) then return url
+    name = regRead("playlistName")
+    if not hasText(name) then name = "lista.m3u"
+    return "Arquivo enviado pelo celular: " + name
+end function
+
+' ---------- Configuração pelo celular ----------
+
+sub onWebAddress()
+    for each card in m.phoneCards
+        card.address = m.web.address
+    end for
+end sub
+
+sub setWebStatus(state as String, message as String)
+    m.web.status = { state: state, url: playlistLabel(), message: message }
+end sub
+
+sub onWebRequest()
+    req = m.web.request
+    if req = invalid then return
+    if req.action = "url" and not isPlaylistUrl(req.url)
+        setWebStatus("error", "Endereço inválido. Use um link começando com http:// ou https://")
+        return
+    end if
+    ' Fecha o teclado ou o vídeo que estiver na tela
+    if m.top.dialog <> invalid then m.top.dialog.close = true
+    if m.view = "player" then stopPlayback()
+    if req.action = "url"
+        savePlaylistAndLoad(req.url)
+    else if req.action = "file"
+        regWrite("playlistName", req.name)
+        savePlaylistAndLoad(req.url)
+    else
+        runAction(req.action)
+    end if
 end sub
 
 sub onSettingsButton()
@@ -757,7 +828,7 @@ sub openKeyboard()
     kb.message = ["Exemplo: http://meuservidor.com/lista.m3u"]
     kb.buttons = ["Salvar", "Cancelar"]
     current = regRead("playlist")
-    if hasText(current)
+    if hasText(current) and isPlaylistUrl(current)
         kb.text = current
     else
         kb.text = "http://"
@@ -774,7 +845,7 @@ sub onKeyboardButton()
     save = kb.buttonSelected = 0
     kb.close = true
     if not save then return
-    if Instr(1, url, "://") > 0 and Len(url) > 10
+    if isPlaylistUrl(url)
         savePlaylistAndLoad(url)
     else
         showToast("Endereço inválido")

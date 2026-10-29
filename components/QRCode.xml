@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desenha um QR Code (com margem branca) dentro de um quadrado de boxSize pixels -->
+<component name="QRCode" extends="Group">
+  <interface>
+    <field id="text" type="string" onChange="onText"/>
+    <field id="boxSize" type="integer" value="300"/>
+  </interface>
+  <script type="text/brightscript" uri="QRCode.brs"/>
+</component>

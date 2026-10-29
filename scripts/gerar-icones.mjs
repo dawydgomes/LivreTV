@@ -17,6 +17,7 @@ const ICONS = [
   ['arrow_back', 'arrow_back'], ['asterisk', 'asterisk'], ['swap_vert', 'swap_vert'], ['swap_horiz', 'swap_horiz'],
   // favoritos e estados
   ['star', 'star'], ['star_fill', 'star-fill'], ['error', 'error'], ['link', 'link'], ['playlist_play', 'playlist_play'],
+  ['smartphone', 'mobile'],
   // categorias
   ['newspaper', 'newspaper'], ['sports_soccer', 'sports_soccer'], ['music_note', 'music_note'],
   ['child_care', 'child_care'], ['church', 'church'], ['school', 'school'], ['account_balance', 'account_balance'],

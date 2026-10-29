@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0F14">
+<title>LivreTV</title>
+<style>
+  :root {
+    --bg: #0B0F14; --panel: #10151C; --card: #19212C; --line: #263040;
+    --text: #E6EDF3; --soft: #AEB9C6; --muted: #6B7888;
+    --accent: #5B8CFF; --ok: #4CC38A; --error: #FF6B6B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 520px; margin: 0 auto; padding: 28px 16px 40px; }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -0.01em; }
+  .bar { width: 36px; height: 4px; background: var(--accent); border-radius: 2px; margin: 10px 0 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 6px; }
+  .url { word-break: break-all; color: var(--soft); margin: 0; }
+  .status { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--soft); }
+  .status[hidden] { display: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--muted); }
+  .status.loading .dot { background: var(--accent); animation: pulse 1s ease-in-out infinite alternate; }
+  .status.ok .dot { background: var(--ok); }
+  .status.error { color: var(--error); }
+  .status.error .dot { background: var(--error); }
+  @keyframes pulse { from { opacity: 0.3; } to { opacity: 1; } }
+  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  input {
+    width: 100%; font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px; outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  button {
+    width: 100%; font: inherit; font-weight: 600; border: 0; border-radius: 12px;
+    padding: 14px; margin-top: 12px; cursor: pointer; color: var(--text); background: var(--card);
+  }
+  button.primary { background: var(--accent); color: #fff; }
+  button:disabled { opacity: 0.6; }
+  .hint { color: var(--muted); font-size: 14px; margin: -2px 0 12px; }
+  .note { color: var(--muted); font-size: 14px; text-align: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LivreTV</h1>
+  <div class="bar"></div>
+
+  <section class="card">
+    <p class="label">Lista atual</p>
+    <p class="url" id="current">Nenhuma lista configurada</p>
+    <div class="status" id="status" hidden><span class="dot"></span><span id="statusText"></span></div>
+  </section>
+
+  <form class="card" id="form" method="post" action="/acao">
+    <label for="url">Endereço da lista M3U</label>
+    <input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
+           spellcheck="false" placeholder="http://meuservidor.com/lista.m3u">
+    <button class="primary" name="acao" value="url">Enviar para a TV</button>
+    <button name="acao" value="phone">Baixar pelo celular e mandar para a TV</button>
+    <p class="hint" style="margin-top: 8px">Use esta opção se a TV não conseguir baixar a lista sozinha.</p>
+    <button name="acao" value="reload">Recarregar lista atual</button>
+    <button name="acao" value="sample">Usar lista de exemplo (canais abertos)</button>
+  </form>
+
+  <section class="card">
+    <label for="file">Ou envie o arquivo da lista</label>
+    <p class="hint">Se o link não carregar na TV, abra o link no navegador do celular para baixar a lista e escolha o arquivo baixado aqui.</p>
+    <input id="file" type="file">
+    <button class="primary" type="button" id="sendFile">Enviar arquivo para a TV</button>
+  </section>
+
+  <p class="note">O celular precisa estar no mesmo Wi-Fi da TV.</p>
+</main>
+<script>
+  const form = document.getElementById('form');
+  const input = document.getElementById('url');
+  const current = document.getElementById('current');
+  const status = document.getElementById('status');
+  const statusText = document.getElementById('statusText');
+  const fileInput = document.getElementById('file');
+  let action = 'url';
+  let timer = 0;
+
+  function render(s) {
+    current.textContent = s.url || 'Nenhuma lista configurada';
+    status.hidden = !s.message;
+    status.className = 'status ' + s.state;
+    statusText.textContent = s.message || '';
+    for (const b of document.querySelectorAll('button')) b.disabled = s.state === 'loading';
+  }
+
+  async function refresh() {
+    clearTimeout(timer);
+    try {
+      const s = await (await fetch('/status', { cache: 'no-store' })).json();
+      render(s);
+      if (s.state === 'loading') timer = setTimeout(refresh, 1500);
+    } catch {
+      render({ state: 'error', message: 'Sem conexão com a TV. O LivreTV está aberto?' });
+      timer = setTimeout(refresh, 4000);
+    }
+  }
+
+  for (const b of form.querySelectorAll('button')) b.addEventListener('click', () => { action = b.value; });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = input.value.trim();
+    if ((action === 'url' || action === 'phone') && !/^https?:\/\/.+/i.test(url)) {
+      render({ state: 'error', url: current.textContent, message: 'Digite um endereço começando com http:// ou https://' });
+      action = 'url';
+      return;
+    }
+    if (action === 'phone') {
+      action = 'url';
+      viaPhone(url);
+      return;
+    }
+    render({ state: 'loading', url: action === 'url' ? url : current.textContent, message: 'Enviando para a TV...' });
+    try {
+      await fetch('/acao', { method: 'POST', body: new URLSearchParams({ acao: action, url, js: '1' }) });
+      if (action === 'url') input.value = '';
+    } catch {}
+    action = 'url';
+    timer = setTimeout(refresh, 800);
+  });
+
+  function sending(message) {
+    render({ state: 'loading', url: current.textContent, message });
+  }
+
+  // Mesmo limite de PlaylistTask.brs (maxVod): o Roku não aguenta listas Xtream inteiras
+  const MAX_VOD = 20000;
+
+  function isVod(url) {
+    const u = url.toLowerCase().split('?')[0];
+    if (u.includes('/movie/') || u.includes('/series/')) return true;
+    if (u.includes('/live/')) return false;
+    return /\.(mp4|mkv|avi|mov|webm)$/.test(u);
+  }
+
+  function attr(line, key) {
+    const m = line.match(new RegExp(key + '="([^"]*)"'));
+    return m ? m[1] : '';
+  }
+
+  // O celular enxuga a lista antes de mandar: tira o que passa do limite e os
+  // atributos que o app não usa. Assim a TV recebe e lê bem menos.
+  function compact(text) {
+    const out = ['#EXTM3U'];
+    let extinf = '';
+    let extra = [];
+    let live = 0, vod = 0, skipped = 0;
+    for (const raw of text.split('\n')) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (line.startsWith('#EXTINF:')) {
+        extinf = line;
+        extra = [];
+      } else if (line.startsWith('#EXTGRP:') || line.startsWith('#EXTVLCOPT:')) {
+        extra.push(line);
+      } else if (!line.startsWith('#') && line.includes('://')) {
+        const vodItem = isVod(line);
+        if (vodItem && vod >= MAX_VOD) {
+          skipped++;
+        } else {
+          if (vodItem) vod++; else live++;
+          if (extinf) {
+            const tail = extinf.split('"').pop();
+            const comma = tail.indexOf(',');
+            const name = (comma >= 0 ? tail.slice(comma + 1).trim() : '') || attr(extinf, 'tvg-name');
+            let head = '#EXTINF:-1';
+            const logo = attr(extinf, 'tvg-logo');
+            const group = attr(extinf, 'group-title');
+            if (logo) head += ' tvg-logo="' + logo + '"';
+            if (group) head += ' group-title="' + group + '"';
+            out.push(head + ',' + name);
+          }
+          out.push(...extra, line);
+        }
+        extinf = '';
+        extra = [];
+      }
+    }
+    return { text: out.join('\n') + '\n', live, vod, skipped };
+  }
+
+  async function prepareAndUpload(text, name) {
+    sending('Preparando a lista no celular...');
+    const list = compact(text);
+    if (list.live + list.vod === 0) {
+      render({ state: 'error', url: current.textContent, message: 'Nenhum canal encontrado nessa lista.' });
+      return;
+    }
+    if (list.skipped > 0) {
+      alert('A lista tem ' + (list.vod + list.skipped).toLocaleString('pt-BR') + ' filmes e episódios. O Roku aguenta ' +
+        MAX_VOD.toLocaleString('pt-BR') + ', então vão os ' + list.live.toLocaleString('pt-BR') +
+        ' canais ao vivo e os primeiros ' + MAX_VOD.toLocaleString('pt-BR') + ' filmes e episódios.');
+    }
+    upload(new Blob([list.text], { type: 'text/plain' }), name);
+  }
+
+  function megabytes(n) {
+    return (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+  }
+
+  // O celular baixa a lista (o servidor aceita o navegador) e repassa para a TV
+  async function viaPhone(url) {
+    sending('Baixando a lista no celular...');
+    let blob;
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (res.body) {
+        const reader = res.body.getReader();
+        const parts = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value);
+          got += value.length;
+          sending('Baixando a lista no celular... ' + megabytes(got));
+        }
+        blob = new Blob(parts);
+      } else {
+        blob = await res.blob();
+      }
+    } catch {
+      render({ state: 'error', url: current.textContent, message: 'O servidor da lista não deixou esta página baixar pelo celular. Baixe o arquivo no navegador e use "Enviar arquivo para a TV" abaixo.' });
+      return;
+    }
+    if (!blob.size) {
+      render({ state: 'error', url: current.textContent, message: 'A lista veio vazia também no celular. O acesso pode ter expirado.' });
+      return;
+    }
+    input.value = '';
+    prepareAndUpload(await blob.text(), new URL(url).hostname + '.m3u');
+  }
+
+  document.getElementById('sendFile').addEventListener('click', async () => {
+    const file = fileInput.files[0];
+    if (!file) {
+      render({ state: 'error', url: current.textContent, message: 'Escolha o arquivo da lista primeiro.' });
+      return;
+    }
+    prepareAndUpload(await file.text(), file.name);
+  });
+
+  function upload(data, name) {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/arquivo?nome=' + encodeURIComponent(name));
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) sending('Enviando para a TV... ' + Math.round(e.loaded * 100 / e.total) + '%');
+    };
+    xhr.onload = () => {
+      if (xhr.status === 413) {
+        render({ state: 'error', url: current.textContent, message: 'Arquivo grande demais (máximo de 100 MB).' });
+        return;
+      }
+      fileInput.value = '';
+      timer = setTimeout(refresh, 800);
+    };
+    xhr.onerror = () => {
+      render({ state: 'error', url: current.textContent, message: 'Não foi possível enviar o arquivo para a TV.' });
+    };
+    sending('Enviando para a TV... 0%');
+    xhr.send(data);
+  }
+
+  refresh();
+</script>
+</body>
+</html>
