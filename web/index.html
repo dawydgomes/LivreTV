@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0B0F14">
+<meta name="theme-color" content="#0A0E13">
 <title>LivreTV</title>
 <style>
   :root {
-    --bg: #0B0F14; --panel: #10151C; --card: #19212C; --line: #263040;
-    --text: #E6EDF3; --soft: #AEB9C6; --muted: #6B7888;
-    --accent: #5B8CFF; --ok: #4CC38A; --error: #FF6B6B;
+    --bg: #0A0E13; --panel: #0F141B; --card: #18202A; --line: #222C38;
+    --text: #F2F5F8; --soft: #B3BDC9; --muted: #6E7A89;
+    --accent: #17A2D8; --ok: #3DD68C; --error: #FF6B6B;
   }
   * { box-sizing: border-box; }
   body {
@@ -30,7 +30,13 @@
   .status.error { color: var(--error); }
   .status.error .dot { background: var(--error); }
   @keyframes pulse { from { opacity: 0.3; } to { opacity: 1; } }
-  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--panel);
+          border: 1px solid var(--line); border-radius: 14px; padding: 6px; margin-bottom: 16px; }
+  .tabs button { margin: 0; padding: 10px 4px; font-size: 14px; background: transparent; color: var(--soft); }
+  .tabs button.on { background: var(--accent); color: #fff; }
+  .pane[hidden] { display: none; }
+  label { display: block; font-weight: 600; margin: 12px 0 8px; }
+  label:first-child { margin-top: 0; }
   input {
     width: 100%; font: inherit; color: var(--text); background: var(--card);
     border: 1px solid var(--line); border-radius: 12px; padding: 14px; outline: none;
@@ -42,7 +48,7 @@
   }
   button.primary { background: var(--accent); color: #fff; }
   button:disabled { opacity: 0.6; }
-  .hint { color: var(--muted); font-size: 14px; margin: -2px 0 12px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
   .note { color: var(--muted); font-size: 14px; text-align: center; margin-top: 24px; }
 </style>
 </head>
@@ -57,22 +63,59 @@
     <div class="status" id="status" hidden><span class="dot"></span><span id="statusText"></span></div>
   </section>
 
-  <form class="card" id="form" method="post" action="/acao">
-    <label for="url">Endereço da lista M3U</label>
-    <input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
-           spellcheck="false" placeholder="http://meuservidor.com/lista.m3u">
-    <button class="primary" name="acao" value="url">Enviar para a TV</button>
-    <button name="acao" value="phone">Baixar pelo celular e mandar para a TV</button>
-    <p class="hint" style="margin-top: 8px">Use esta opção se a TV não conseguir baixar a lista sozinha.</p>
-    <button name="acao" value="reload">Recarregar lista atual</button>
-    <button name="acao" value="sample">Usar lista de exemplo (canais abertos)</button>
+  <nav class="tabs">
+    <button type="button" data-tab="login" class="on">Usuário</button>
+    <button type="button" data-tab="code">Código</button>
+    <button type="button" data-tab="m3u">Link M3U</button>
+    <button type="button" data-tab="free">Grátis</button>
+  </nav>
+
+  <form class="card pane" id="loginForm" data-pane="login">
+    <label for="server">Servidor</label>
+    <input id="server" name="servidor" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
+           spellcheck="false" placeholder="http://servidor.com:8080">
+    <label for="user">Usuário</label>
+    <input id="user" name="usuario" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="pass">Senha</label>
+    <input id="pass" name="senha" type="password" autocomplete="current-password">
+    <button class="primary">Entrar na TV</button>
+    <p class="hint">Os dados que o seu provedor mandou (painel Xtream). A TV carrega as categorias primeiro e os canais quando você abre cada uma: bem mais rápido que a lista M3U inteira.</p>
   </form>
 
-  <section class="card">
-    <label for="file">Ou envie o arquivo da lista</label>
-    <p class="hint">Se o link não carregar na TV, abra o link no navegador do celular para baixar a lista e escolha o arquivo baixado aqui.</p>
-    <input id="file" type="file">
-    <button class="primary" type="button" id="sendFile">Enviar arquivo para a TV</button>
+  <form class="card pane" id="codeForm" data-pane="code" hidden>
+    <label for="codeServer">Servidor</label>
+    <input id="codeServer" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
+           spellcheck="false" placeholder="http://servidor.com:8080">
+    <label for="code">Código de acesso</label>
+    <input id="code" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button class="primary">Entrar na TV</button>
+  </form>
+
+  <div class="pane" data-pane="m3u" hidden>
+    <form class="card" id="form" method="post" action="/acao">
+      <label for="url">Endereço da lista M3U</label>
+      <input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off"
+             spellcheck="false" placeholder="http://meuservidor.com/lista.m3u">
+      <button class="primary" name="acao" value="url">Enviar para a TV</button>
+      <button name="acao" value="phone">Baixar pelo celular e mandar para a TV</button>
+      <p class="hint">Use esta opção se a TV não conseguir baixar a lista sozinha.</p>
+      <button name="acao" value="reload">Recarregar lista atual</button>
+    </form>
+
+    <section class="card">
+      <label for="file">Ou envie o arquivo da lista</label>
+      <p class="hint" style="margin: 0 0 12px">Se o link não carregar na TV, abra o link no navegador do celular para baixar a lista e escolha o arquivo baixado aqui.</p>
+      <input id="file" type="file">
+      <button class="primary" type="button" id="sendFile">Enviar arquivo para a TV</button>
+    </section>
+  </div>
+
+  <section class="card pane" data-pane="free" hidden>
+    <p class="label">Listas gratuitas</p>
+    <p class="hint" style="margin: 0 0 4px">Canais abertos, transmitidos pelas próprias emissoras.</p>
+    <button class="primary" type="button" data-free="https://raw.githubusercontent.com/iptv-com/iptv/main/lists/brazil.m3u">Canais abertos do Brasil (iptv-com)</button>
+    <button type="button" data-free="https://raw.githubusercontent.com/iptv-com/iptv/main/lists/world.m3u">Canais do mundo todo (iptv-com)</button>
+    <button type="button" data-free="https://iptv-org.github.io/iptv/countries/br.m3u">Canais abertos do Brasil (iptv-org)</button>
   </section>
 
   <p class="note">O celular precisa estar no mesmo Wi-Fi da TV.</p>
@@ -92,7 +135,7 @@
     status.hidden = !s.message;
     status.className = 'status ' + s.state;
     statusText.textContent = s.message || '';
-    for (const b of document.querySelectorAll('button')) b.disabled = s.state === 'loading';
+    for (const b of document.querySelectorAll('main > .pane button, main > .pane .card button')) b.disabled = s.state === 'loading';
   }
 
   async function refresh() {
@@ -107,13 +150,56 @@
     }
   }
 
+  // Abas
+  for (const t of document.querySelectorAll('.tabs button')) {
+    t.addEventListener('click', () => {
+      for (const o of document.querySelectorAll('.tabs button')) o.classList.toggle('on', o === t);
+      for (const p of document.querySelectorAll('.pane')) p.hidden = p.dataset.pane !== t.dataset.tab;
+    });
+  }
+
+  function fail(message) {
+    render({ state: 'error', url: current.textContent, message });
+  }
+
+  async function post(params, label) {
+    render({ state: 'loading', url: label || current.textContent, message: 'Enviando para a TV...' });
+    try {
+      await fetch('/acao', { method: 'POST', body: new URLSearchParams({ ...params, js: '1' }) });
+    } catch {}
+    timer = setTimeout(refresh, 800);
+  }
+
+  const isServer = (s) => /^(https?:\/\/)?[^\s/]+/i.test(s);
+
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const servidor = document.getElementById('server').value.trim();
+    const usuario = document.getElementById('user').value.trim();
+    const senha = document.getElementById('pass').value.trim();
+    if (!isServer(servidor) || !usuario || !senha) return fail('Preencha o servidor, o usuário e a senha.');
+    post({ acao: 'xtream', servidor, usuario, senha }, usuario + '  @  ' + servidor.replace(/^https?:\/\//i, ''));
+  });
+
+  document.getElementById('codeForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const servidor = document.getElementById('codeServer').value.trim();
+    const codigo = document.getElementById('code').value.trim();
+    if (!isServer(servidor) || !codigo) return fail('Preencha o servidor e o código.');
+    post({ acao: 'codigo', servidor, codigo }, codigo + '  @  ' + servidor.replace(/^https?:\/\//i, ''));
+  });
+
+  for (const b of document.querySelectorAll('[data-free]')) {
+    b.addEventListener('click', () => post({ acao: 'url', url: b.dataset.free }, b.dataset.free));
+  }
+
   for (const b of form.querySelectorAll('button')) b.addEventListener('click', () => { action = b.value; });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const url = input.value.trim();
     if ((action === 'url' || action === 'phone') && !/^https?:\/\/.+/i.test(url)) {
-      render({ state: 'error', url: current.textContent, message: 'Digite um endereço começando com http:// ou https://' });
+      fail('Digite um endereço começando com http:// ou https://');
       action = 'url';
       return;
     }
@@ -122,13 +208,9 @@
       viaPhone(url);
       return;
     }
-    render({ state: 'loading', url: action === 'url' ? url : current.textContent, message: 'Enviando para a TV...' });
-    try {
-      await fetch('/acao', { method: 'POST', body: new URLSearchParams({ acao: action, url, js: '1' }) });
-      if (action === 'url') input.value = '';
-    } catch {}
+    await post({ acao: action, url }, action === 'url' ? url : current.textContent);
+    if (action === 'url') input.value = '';
     action = 'url';
-    timer = setTimeout(refresh, 800);
   });
 
   function sending(message) {

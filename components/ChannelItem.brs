@@ -34,6 +34,6 @@ sub onFocus()
     if p > 0.5 and m.top.gridHasFocus
         m.name.color = "0xFFFFFFFF"
     else
-        m.name.color = "0xAEB9C6FF"
+        m.name.color = "0xB3BDC9FF"
     end if
 end sub

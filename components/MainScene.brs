@@ -1,46 +1,87 @@
-' LivreTV - tela principal: seções Ao vivo, Filmes, Séries e Configurações.
+' LivreTV - tela principal: menu lateral, Início, Ao vivo, Filmes, Séries,
+' Configurações, login e player.
 
-' Lista pública de canais abertos do Brasil (projeto iptv-org)
-function sampleUrl() as String
-    return "https://iptv-org.github.io/iptv/countries/br.m3u"
+' Listas gratuitas de canais abertos
+function freeLists() as Object
+    return [
+        { title: "Canais abertos do Brasil (iptv-com)", url: "https://raw.githubusercontent.com/iptv-com/iptv/main/lists/brazil.m3u" },
+        { title: "Canais do mundo todo (iptv-com)", url: "https://raw.githubusercontent.com/iptv-com/iptv/main/lists/world.m3u" },
+        { title: "Canais abertos do Brasil (iptv-org)", url: "https://iptv-org.github.io/iptv/countries/br.m3u" }
+    ]
 end function
 
 sub init()
+    m.backdrop = m.top.findNode("backdrop")
+    m.shade = m.top.findNode("shade")
     m.browse = m.top.findNode("browse")
-    m.groupList = m.top.findNode("groupList")
-    m.categoriesLabel = m.top.findNode("categoriesLabel")
-    m.sideInfo = m.top.findNode("sideInfo")
-    m.tabBar = m.top.findNode("tabBar")
-    m.tabs = [m.top.findNode("tabLive"), m.top.findNode("tabMovies"), m.top.findNode("tabSeries"), m.top.findNode("tabSettings")]
     m.clock = m.top.findNode("clock")
-    m.sectionTitle = m.top.findNode("sectionTitle")
+    m.date = m.top.findNode("date")
+    m.hints = m.top.findNode("hints")
+
+    m.homePanel = m.top.findNode("homePanel")
+    m.greeting = m.top.findNode("greeting")
+    m.homeSource = m.top.findNode("homeSource")
+    m.homeAccount = m.top.findNode("homeAccount")
+    m.tiles = [m.top.findNode("tileLive"), m.top.findNode("tileMovies"), m.top.findNode("tileSeries")]
+    m.homeFavs = m.top.findNode("homeFavs")
+    m.favsEmpty = m.top.findNode("favsEmpty")
+
+    m.libraryPanel = m.top.findNode("libraryPanel")
+    m.sectionIcon = m.top.findNode("sectionIcon")
+    m.sectionName = m.top.findNode("sectionName")
+    m.groupList = m.top.findNode("groupList")
+    m.groupTitle = m.top.findNode("groupTitle")
     m.groupInfo = m.top.findNode("groupInfo")
+    m.itemInfo = m.top.findNode("itemInfo")
+    m.itemTitle = m.top.findNode("itemTitle")
+    m.itemMeta = m.top.findNode("itemMeta")
+    m.itemPlot = m.top.findNode("itemPlot")
     m.liveGrid = m.top.findNode("liveGrid")
     m.posterGrid = m.top.findNode("posterGrid")
+    m.gridLoading = m.top.findNode("gridLoading")
+    m.gridSpinner = m.top.findNode("gridSpinner")
     m.empty = m.top.findNode("empty")
     m.emptyIcon = m.top.findNode("emptyIcon")
     m.emptyMsg = m.top.findNode("emptyMsg")
-    m.hints = m.top.findNode("hints")
 
     m.settingsPanel = m.top.findNode("settingsPanel")
+    m.setKind = m.top.findNode("setKind")
     m.setUrl = m.top.findNode("setUrl")
+    m.setAccount = m.top.findNode("setAccount")
     m.setContent = m.top.findNode("setContent")
-    m.setFavs = m.top.findNode("setFavs")
-    m.settingsButtons = m.top.findNode("settingsButtons")
+    m.settingsList = m.top.findNode("settingsList")
     m.settingsError = m.top.findNode("settingsError")
+
+    m.railBg = m.top.findNode("railBg")
+    m.railLine = m.top.findNode("railLine")
+    m.railFade = m.top.findNode("railFade")
+    m.railBrand = m.top.findNode("railBrand")
+    m.railItems = m.top.findNode("railItems")
 
     m.seriesView = m.top.findNode("seriesView")
     m.seriesPoster = m.top.findNode("seriesPoster")
     m.seriesGroup = m.top.findNode("seriesGroup")
     m.seriesTitle = m.top.findNode("seriesTitle")
     m.seriesMeta = m.top.findNode("seriesMeta")
+    m.seriesPlot = m.top.findNode("seriesPlot")
     m.episodeList = m.top.findNode("episodeList")
+    m.seriesLoading = m.top.findNode("seriesLoading")
+    m.seriesSpinner = m.top.findNode("seriesSpinner")
+    m.seriesLoadingText = m.top.findNode("seriesLoadingText")
     m.seriesHints = m.top.findNode("seriesHints")
 
     m.welcome = m.top.findNode("welcome")
     m.welcomeError = m.top.findNode("welcomeError")
-    m.welcomeButtons = m.top.findNode("welcomeButtons")
-    m.phoneCards = [m.top.findNode("welcomePhone"), m.top.findNode("settingsPhone")]
+    m.welcomeList = m.top.findNode("welcomeList")
+
+    m.loginView = m.top.findNode("loginView")
+    m.loginIcon = m.top.findNode("loginIcon")
+    m.loginTitle = m.top.findNode("loginTitle")
+    m.loginHelp = m.top.findNode("loginHelp")
+    m.loginList = m.top.findNode("loginList")
+    m.loginError = m.top.findNode("loginError")
+    m.loginHints = m.top.findNode("loginHints")
+    m.phoneCards = [m.top.findNode("welcomePhone"), m.top.findNode("settingsPhone"), m.top.findNode("loginPhone")]
 
     m.player = m.top.findNode("player")
     m.osd = m.top.findNode("osd")
@@ -49,53 +90,77 @@ sub init()
     m.osdTitle = m.top.findNode("osdTitle")
     m.osdGroup = m.top.findNode("osdGroup")
     m.osdStatus = m.top.findNode("osdStatus")
+    m.osdSpinner = m.top.findNode("osdSpinner")
     m.osdHints = m.top.findNode("osdHints")
 
     m.loading = m.top.findNode("loading")
-    m.loadingText = m.top.findNode("loadingText")
     m.spinner = m.top.findNode("spinner")
-    m.spinner.poster.uri = "pkg:/images/spinner.png"
+    m.loadingTitle = m.top.findNode("loadingTitle")
+    m.loadingText = m.top.findNode("loadingText")
+    m.loadingSource = m.top.findNode("loadingSource")
+    m.progressBar = m.top.findNode("progressBar")
+    m.progressFill = m.top.findNode("progressFill")
 
     m.toast = m.top.findNode("toast")
     m.toastText = m.top.findNode("toastText")
     m.osdTimer = m.top.findNode("osdTimer")
     m.toastTimer = m.top.findNode("toastTimer")
     m.clockTimer = m.top.findNode("clockTimer")
+    m.catTimer = m.top.findNode("catTimer")
 
-    m.sideInfo.text = "IPTV livre e gratuito." + Chr(10) + "Versão " + CreateObject("roAppInfo").GetVersion()
-    m.welcomeActions = ["type", "sample"]
-    m.welcomeButtons.buttons = ["Digitar URL da lista M3U", "Usar lista de exemplo (canais abertos)"]
-    m.settingsActions = ["type", "sample", "reload"]
-    m.settingsButtons.buttons = ["Digitar nova URL da lista", "Usar lista de exemplo (canais abertos)", "Recarregar lista atual"]
     m.seriesHints.hints = [hint("", "OK", "Assistir"), hint("arrow_back", "", "Voltar")]
     m.osdHints.hints = [hint("swap_vert", "", "Trocar canal"), hint("asterisk", "", "Favoritar"), hint("arrow_back", "", "Sair")]
+    m.loginHints.hints = [hint("swap_vert", "", "Campos"), hint("", "OK", "Editar"), hint("arrow_back", "", "Voltar")]
 
     m.groupList.observeField("itemFocused", "onGroupFocused")
+    m.groupList.observeField("itemSelected", "onGroupSelected")
     m.liveGrid.observeField("itemSelected", "onLiveSelected")
     m.posterGrid.observeField("itemSelected", "onPosterSelected")
+    m.posterGrid.observeField("itemFocused", "updateItemInfo")
+    m.homeFavs.observeField("itemSelected", "onHomeFavSelected")
     m.episodeList.observeField("itemSelected", "onEpisodeSelected")
-    m.welcomeButtons.observeField("buttonSelected", "onWelcomeButton")
-    m.settingsButtons.observeField("buttonSelected", "onSettingsButton")
+    m.welcomeList.observeField("itemSelected", "onWelcomeSelected")
+    m.settingsList.observeField("itemSelected", "onSettingsSelected")
+    m.loginList.observeField("itemSelected", "onLoginSelected")
     m.player.observeField("state", "onPlayerState")
     m.osdTimer.observeField("fire", "hideOsd")
     m.toastTimer.observeField("fire", "hideToast")
     m.clockTimer.observeField("fire", "updateClock")
+    m.catTimer.observeField("fire", "onCatTimer")
     m.clockTimer.control = "start"
     updateClock()
 
-    m.sections = ["live", "movies", "series", "settings"]
+    m.sections = ["home", "live", "movies", "series", "settings"]
     m.sectionIdx = 0
-    m.focusArea = "tabs"
+    m.focusArea = "rail"
+    m.tileIdx = 0
     m.groupIdx = { live: 0, movies: 0, series: 0 }   ' categoria aberta em cada seção
     m.roots = {}       ' live / movies / series: ContentNode com as categorias
-    m.lists = {}       ' itens da lista lateral de cada seção
-    m.counts = invalid
+    m.lists = {}       ' itens da lista de categorias de cada seção
+    m.mode = ""        ' "m3u" ou "xtream"
+    m.source = invalid ' lista carregada
+    m.pending = invalid
+    m.loadOrigin = ""
+    m.loadTask = invalid
+    m.loadGen = 0
+    m.counts = invalid ' contagens da lista M3U
+    m.info = invalid   ' dados da conta Xtream
     m.favNode = invalid
     m.favLoc = {}      ' url -> [categoria, posição] do canal original
-    m.task = invalid
+    m.catLoads = {}
+    m.catErrors = {}
     m.view = "none"
     m.returnView = "browse"
     m.seriesShow = invalid
+    m.seriesRef = invalid
+    m.seriesTask = invalid
+    m.seriesGroupTitle = ""
+    m.loginMode = "login"
+    m.loginForm = { server: "", user: "", pass: "", code: "" }
+    m.loginActions = []
+    m.kbField = ""
+    m.dialogKind = ""
+    m.dialogItems = []
 
     m.playMode = ""    ' "live" ou "vod"
     m.playGroup = invalid
@@ -116,101 +181,199 @@ function hint(icon as String, key as String, text as String) as Object
     return { icon: icon, key: key, text: text }
 end function
 
-' ---------- Lista ----------
+' Conteúdo para listas de MenuItem: [{ icon, title, value }]
+function menuNode(items as Object) as Object
+    root = CreateObject("roSGNode", "ContentNode")
+    for each it in items
+        n = root.createChild("ContentNode")
+        n.title = it.title
+        n.hdPosterUrl = iconUri(it.icon)
+        if it.value <> invalid then n.shortDescriptionLine1 = it.value
+    end for
+    return root
+end function
+
+' ---------- Carregar a lista ----------
 
 sub onBoot()
-    if hasText(m.top.bootUrl) then regWrite("playlist", m.top.bootUrl)
-    loadSavedPlaylist()
+    if hasText(m.top.bootUrl)
+        startSource(newM3uSource(m.top.bootUrl), "boot")
+    else
+        reloadSaved("boot")
+    end if
 end sub
 
 sub onRemotePlaylist()
-    if not hasText(m.top.remotePlaylist) then return
-    regWrite("playlist", m.top.remotePlaylist)
-    if m.view = "player" then stopPlayback()
-    loadSavedPlaylist()
+    if hasText(m.top.remotePlaylist) then startSource(newM3uSource(m.top.remotePlaylist), "web")
 end sub
 
-sub loadSavedPlaylist()
-    url = regRead("playlist")
-    if hasText(url)
-        loadPlaylist(url)
+sub reloadSaved(origin as String)
+    s = loadSource()
+    if s <> invalid
+        startSource(s, origin)
     else
         setWebStatus("none", "")
         showWelcome("")
     end if
 end sub
 
-sub savePlaylistAndLoad(url as String)
-    regWrite("playlist", url)
-    loadPlaylist(url)
-end sub
-
-sub loadPlaylist(url as String)
-    if m.task <> invalid
-        m.task.unobserveField("done")
-        m.task.unobserveField("progress")
+' origin diz para onde voltar se der erro: "login", "welcome", "settings", "web", "boot"
+sub startSource(src as Object, origin as String)
+    cancelLoad()
+    if m.view = "player" then stopPlayback()
+    m.pending = src
+    m.loadOrigin = origin
+    if src.type = "xtream"
+        m.loadingTitle.text = "Entrando no servidor"
+    else
+        m.loadingTitle.text = "Carregando sua lista"
     end if
-    m.loadingText.text = "Carregando sua lista..."
+    m.loadingSource.text = sourceLabel(src)
+    setLoadingText("Preparando...", -1)
     setWebStatus("loading", "Carregando a lista na TV...")
     showView("loading")
     m.top.setFocus(true)
-    m.task = CreateObject("roSGNode", "PlaylistTask")
-    m.task.url = url
-    m.task.favorites = loadFavorites()
-    m.task.observeField("done", "onPlaylistLoaded")
-    m.task.observeField("progress", "onPlaylistProgress")
-    m.task.control = "run"
+
+    if src.type = "xtream"
+        t = CreateObject("roSGNode", "XtreamTask")
+        t.account = src
+        t.request = "login"
+        t.observeField("done", "onXtreamLogin")
+    else
+        t = CreateObject("roSGNode", "PlaylistTask")
+        t.url = src.url
+        t.favorites = loadFavorites()
+        t.observeField("done", "onM3uLoaded")
+    end if
+    t.observeField("stage", "onLoadProgress")
+    t.observeField("progress", "onLoadProgress")
+    m.loadTask = t
+    t.control = "run"
 end sub
 
-sub onPlaylistProgress()
-    if m.task = invalid then return
-    pct = m.task.progress.ToStr() + "%"
-    m.loadingText.text = "Carregando sua lista... " + pct
-    setWebStatus("loading", "Carregando a lista na TV... " + pct)
+sub cancelLoad()
+    if m.loadTask = invalid then return
+    m.loadTask.unobserveField("done")
+    m.loadTask.unobserveField("stage")
+    m.loadTask.unobserveField("progress")
+    m.loadTask = invalid
 end sub
 
-sub onPlaylistLoaded()
-    task = m.task
-    m.task = invalid
-    if hasText(task.error)
-        setWebStatus("error", task.error)
-        if m.roots.live <> invalid
-            ' Já existe uma lista carregada: mostra o erro nas Configurações
-            showView("browse")
-            selectSection(3)
-            setFocusArea("settings")
-            m.settingsError.text = task.error
-        else
-            showWelcome(task.error)
+sub onLoadProgress()
+    t = m.loadTask
+    if t = invalid then return
+    text = t.stage
+    if not hasText(text) then text = "Carregando..."
+    pct = t.progress
+    ' A lista M3U mostra a porcentagem só enquanto organiza os itens
+    if pct >= 0 and m.pending <> invalid and m.pending.type = "m3u" then text = text + "  " + pct.ToStr() + "%"
+    setLoadingText(text, pct)
+    setWebStatus("loading", text)
+end sub
+
+sub setLoadingText(text as String, pct as Integer)
+    m.loadingText.text = text
+    m.progressBar.visible = pct >= 0
+    if pct >= 0
+        w = Int(600 * pct / 100)
+        if w < 12 then w = 12
+        m.progressFill.width = w
+    end if
+end sub
+
+sub onXtreamLogin()
+    t = m.loadTask
+    if t = invalid then return
+    cancelLoad()
+    src = m.pending
+    if hasText(t.error)
+        if t.noApi and hasText(src.m3u)
+            ' Não é painel Xtream: tenta o mesmo link como lista M3U comum
+            startSource({ type: "m3u", url: src.m3u, name: "" }, m.loadOrigin)
+            return
         end if
+        loadFailed(t.error)
         return
     end if
+    m.mode = "xtream"
+    m.info = t.info
+    m.counts = invalid
+    m.roots = { live: t.live, movies: t.movies, series: t.series }
+    m.favLoc = {}
+    loadSucceeded(src)
+end sub
 
-    m.roots = { live: task.content, movies: task.movies, series: task.series }
-    m.counts = task.counts
-    msg = "Pronto na TV: " + countsText(m.counts)
-    if m.counts.skipped > 0 then msg = msg + ". A lista é grande demais para o Roku: " + formatCount(m.counts.skipped) + " filmes e episódios ficaram de fora."
+sub onM3uLoaded()
+    t = m.loadTask
+    if t = invalid then return
+    cancelLoad()
+    if hasText(t.error)
+        loadFailed(t.error)
+        return
+    end if
+    m.mode = "m3u"
+    m.info = invalid
+    m.counts = t.counts
+    m.roots = { live: t.content, movies: t.movies, series: t.series }
+    m.favLoc = t.favLoc
+    loadSucceeded(m.pending)
+end sub
+
+sub loadSucceeded(src as Object)
+    m.source = src
+    m.pending = invalid
+    saveSource(src)
+    m.loadGen = m.loadGen + 1
+    m.catLoads = {}
+    m.catErrors = {}
+    m.seriesTask = invalid
+
+    msg = "Pronto na TV: " + contentSummary()
+    if m.counts <> invalid and m.counts.skipped > 0
+        msg = msg + ". A lista é grande demais para o Roku: " + formatCount(m.counts.skipped) + " filmes e episódios ficaram de fora."
+    end if
     setWebStatus("ok", msg)
-    m.favLoc = task.favLoc
+
     buildFavNode()
     m.lists = { live: buildList("live"), movies: buildList("movies"), series: buildList("series") }
     m.groupIdx = { live: 0, movies: 0, series: 0 }
-    if m.favNode.getChildCount() = 0 then m.groupIdx.live = 1
+    if m.favNode.getChildCount() = 0 and m.lists.live.getChildCount() > 1 then m.groupIdx.live = 1
     m.settingsError.text = ""
+    m.loginError.text = ""
 
-    ' Abre na primeira seção que tiver conteúdo
-    first = 0
-    if m.counts.live = 0
-        if m.counts.movies > 0
-            first = 1
-        else if m.counts.series > 0
-            first = 2
+    ' Primeiro bloco com conteúdo
+    m.tileIdx = 0
+    for i = 0 to 2
+        if tileHasContent(m.sections[i + 1])
+            m.tileIdx = i
+            exit for
         end if
-    end if
+    end for
     showView("browse")
-    selectSection(first)
-    enterContent()
+    selectSection(0)
+    setFocusArea("tiles")
 end sub
+
+sub loadFailed(message as String)
+    setWebStatus("error", message)
+    if m.loadOrigin = "login"
+        showLogin(m.loginMode, message, false)
+    else if m.roots.live <> invalid
+        ' Já existe uma lista carregada: mostra o erro nas Configurações
+        showView("browse")
+        selectSection(4)
+        setFocusArea("settings")
+        m.settingsError.text = message
+    else
+        showWelcome(message)
+    end if
+end sub
+
+function tileHasContent(section as String) as Boolean
+    root = m.roots[section]
+    if root = invalid then return false
+    return root.getChildCount() > 0
+end function
 
 function buildList(section as String) as Object
     list = CreateObject("roSGNode", "ContentNode")
@@ -226,9 +389,16 @@ function buildList(section as String) as Object
         item = list.createChild("ContentNode")
         item.title = g.title
         item.hdPosterUrl = iconUri(categoryIcon(g.title, section))
-        item.shortDescriptionLine1 = formatCount(g.getChildCount())
+        if not isLazy(g) then item.shortDescriptionLine1 = formatCount(g.getChildCount())
     end for
     return list
+end function
+
+' Categoria Xtream que ainda não foi aberta
+function isLazy(node as Dynamic) as Boolean
+    if node = invalid then return false
+    if not node.hasField("lazy") then return false
+    return node.lazy = true
 end function
 
 ' Escolhe um ícone pelo nome da categoria
@@ -236,7 +406,7 @@ function categoryIcon(title as String, section as String) as String
     t = LCase(title)
     rules = [
         ["favorit", "star"], ["notíc", "newspaper"], ["notic", "newspaper"], ["news", "newspaper"], ["jornal", "newspaper"],
-        ["esport", "sports_soccer"], ["sport", "sports_soccer"], ["futebol", "sports_soccer"],
+        ["esport", "sports_soccer"], ["sport", "sports_soccer"], ["futebol", "sports_soccer"], ["premiere", "sports_soccer"],
         ["sica", "music_note"], ["music", "music_note"], ["show", "music_note"],
         ["anima", "animation"], ["anime", "animation"], ["desenho", "animation"],
         ["infan", "child_care"], ["kids", "child_care"], ["crian", "child_care"],
@@ -258,10 +428,43 @@ function categoryIcon(title as String, section as String) as String
     return "live_tv"
 end function
 
+function contentSummary() as String
+    if m.mode = "xtream"
+        return pluralCount(m.roots.live.getChildCount(), "categoria de canais", "categorias de canais") + "   ·   " + pluralCount(m.roots.movies.getChildCount(), "de filmes", "de filmes") + "   ·   " + pluralCount(m.roots.series.getChildCount(), "de séries", "de séries")
+    end if
+    if m.counts = invalid then return ""
+    c = m.counts
+    return pluralCount(c.live, "canal", "canais") + "   ·   " + pluralCount(c.movies, "filme", "filmes") + "   ·   " + pluralCount(c.series, "série", "séries")
+end function
+
+function accountText() as String
+    i = m.info
+    if i = invalid then return sourceKindLabel(m.source)
+    parts = []
+    if i.trial = true
+        parts.Push("Conta de teste ativa")
+    else
+        parts.Push("Conta ativa")
+    end if
+    if Left(i.expDate, 3) = "sem"
+        parts.Push(i.expDate)
+    else
+        parts.Push("vence em " + i.expDate)
+    end if
+    n = 0
+    if hasText(i.maxCons) then n = i.maxCons.ToInt()
+    if n > 0 then parts.Push(pluralCount(n, "tela", "telas") + " ao mesmo tempo")
+    return parts.Join("   ·   ")
+end function
+
 ' ---------- Seções e foco ----------
 
 function currentSection() as String
     return m.sections[m.sectionIdx]
+end function
+
+function isLibrary(section as String) as Boolean
+    return section = "live" or section = "movies" or section = "series"
 end function
 
 function currentGrid() as Object
@@ -270,11 +473,13 @@ function currentGrid() as Object
 end function
 
 function gridHasItems() as Boolean
+    if not isLibrary(currentSection()) then return false
     content = currentGrid().content
     if content = invalid then return false
     return content.getChildCount() > 0
 end function
 
+' Na seção Ao vivo a posição 0 da lista é Favoritos
 function getGroupNode(section as String, index as Integer) as Dynamic
     if section = "live"
         if index = 0 then return m.favNode
@@ -286,46 +491,58 @@ function getGroupNode(section as String, index as Integer) as Dynamic
     return root.getChild(index)
 end function
 
+function rootIndex(section as String, listIdx as Integer) as Integer
+    if section = "live" then return listIdx - 1
+    return listIdx
+end function
+
 sub selectSection(idx as Integer)
     m.sectionIdx = idx
     section = currentSection()
-    isSettings = (section = "settings")
-    m.settingsPanel.visible = isSettings
-    m.groupList.visible = not isSettings
-    m.categoriesLabel.visible = not isSettings
-    m.sideInfo.visible = isSettings
-    m.liveGrid.visible = (section = "live")
-    m.posterGrid.visible = not isSettings and section <> "live"
-    hideEmpty()
+    lib = isLibrary(section)
+    m.homePanel.visible = (section = "home")
+    m.settingsPanel.visible = (section = "settings")
+    m.libraryPanel.visible = lib
+    hideBackdrop()
+    m.catTimer.control = "stop"
 
-    if isSettings
-        m.sectionTitle.text = "Configurações"
-        m.groupInfo.text = ""
+    if section = "home"
+        refreshHome()
+    else if section = "settings"
         refreshSettings()
     else
+        m.sectionIcon.uri = iconUri(sectionIconName(section))
+        m.sectionName.text = sectionName(section)
+        m.liveGrid.visible = (section = "live")
+        m.posterGrid.visible = (section <> "live")
+        m.itemInfo.visible = false
         list = m.lists[section]
-        gi = m.groupIdx[section]
         m.groupList.content = list
-        if list.getChildCount() = 0
-            m.sectionTitle.text = sectionName(section)
+        if list = invalid or list.getChildCount() = 0
+            m.groupTitle.text = sectionName(section)
             m.groupInfo.text = ""
             currentGrid().content = invalid
+            hideGridLoading()
             showEmpty(sectionIconName(section), "Sua lista não tem " + LCase(sectionName(section)) + ".")
         else
+            gi = m.groupIdx[section]
             if gi >= list.getChildCount() then gi = 0
             m.groupList.jumpToItem = gi
             showGroup(gi)
         end if
     end if
-    updateTabs()
+    m.hints.translation = [600, 1010]
+    if not lib then m.hints.translation = [180, 1010]
+    updateRail()
     updateHints()
 end sub
 
 function sectionName(section as String) as String
-    if section = "live" then return "Canais ao vivo"
+    if section = "live" then return "TV ao vivo"
     if section = "movies" then return "Filmes"
     if section = "series" then return "Séries"
-    return "Configurações"
+    if section = "settings" then return "Configurações"
+    return "Início"
 end function
 
 function sectionIconName(section as String) as String
@@ -336,9 +553,26 @@ end function
 
 sub onGroupFocused()
     section = currentSection()
-    if section = "settings" then return
+    if not isLibrary(section) then return
     idx = m.groupList.itemFocused
     if idx >= 0 and idx <> m.groupIdx[section] then showGroup(idx)
+end sub
+
+' OK na categoria: entra na grade, ou tenta de novo se ela deu erro
+sub onGroupSelected()
+    section = currentSection()
+    idx = m.groupList.itemSelected
+    node = getGroupNode(section, idx)
+    if isLazy(node)
+        key = section + "|" + rootIndex(section, idx).ToStr()
+        if m.catErrors.DoesExist(key)
+            m.catErrors.Delete(key)
+            showGroup(idx)
+            requestCategory(section, idx)
+        end if
+    else if gridHasItems()
+        setFocusArea("grid")
+    end if
 end sub
 
 sub showGroup(index as Integer)
@@ -346,8 +580,30 @@ sub showGroup(index as Integer)
     node = getGroupNode(section, index)
     if node = invalid then return
     m.groupIdx[section] = index
+    m.groupTitle.text = node.title
+    grid = currentGrid()
+    hideEmpty()
+    m.itemInfo.visible = false
+    hideBackdrop()
+
+    if isLazy(node)
+        ' Categoria Xtream: os itens vêm do servidor quando ela fica um instante em foco
+        m.groupInfo.text = ""
+        grid.content = invalid
+        key = section + "|" + rootIndex(section, index).ToStr()
+        if m.catErrors.DoesExist(key)
+            hideGridLoading()
+            showEmpty("error", m.catErrors[key] + Chr(10) + "Aperte OK na categoria para tentar de novo.")
+        else
+            showGridLoading()
+            m.catTimer.control = "stop"
+            m.catTimer.control = "start"
+        end if
+        return
+    end if
+
+    hideGridLoading()
     count = node.getChildCount()
-    m.sectionTitle.text = node.title
     if section = "live"
         m.groupInfo.text = pluralCount(count, "canal", "canais")
     else if section = "movies"
@@ -355,15 +611,25 @@ sub showGroup(index as Integer)
     else
         m.groupInfo.text = pluralCount(count, "série", "séries")
     end if
-    currentGrid().content = node
-
+    grid.content = node
     if count > 0
-        hideEmpty()
+        grid.jumpToItem = 0
+        if section <> "live" then updateItemInfo()
     else if section = "live" and index = 0
         showEmpty("star", "Nenhum favorito ainda." + Chr(10) + "Escolha um canal e aperte * no controle para favoritar.")
     else
         showEmpty(sectionIconName(section), "Esta categoria está vazia.")
     end if
+end sub
+
+sub showGridLoading()
+    m.gridLoading.visible = true
+    m.gridSpinner.control = "start"
+end sub
+
+sub hideGridLoading()
+    m.gridLoading.visible = false
+    m.gridSpinner.control = "stop"
 end sub
 
 sub showEmpty(icon as String, text as String)
@@ -376,53 +642,191 @@ sub hideEmpty()
     m.empty.visible = false
 end sub
 
+' Filme ou série em foco: título, nota/ano/gênero, sinopse e capa ao fundo
+sub updateItemInfo()
+    section = currentSection()
+    if m.view <> "browse" or (section <> "movies" and section <> "series") then return
+    content = m.posterGrid.content
+    item = invalid
+    if content <> invalid
+        idx = m.posterGrid.itemFocused
+        if idx < 0 then idx = 0
+        item = content.getChild(idx)
+    end if
+    if item = invalid
+        m.itemInfo.visible = false
+        hideBackdrop()
+        return
+    end if
+    m.itemInfo.visible = true
+    m.itemTitle.text = item.title
+    meta = item.shortDescriptionLine2
+    if item.getChildCount() > 0
+        eps = pluralCount(item.getChildCount(), "episódio", "episódios")
+        if hasText(meta)
+            meta = eps + "  ·  " + meta
+        else
+            meta = eps
+        end if
+    end if
+    m.itemMeta.text = meta
+    m.itemPlot.text = item.description
+    art = item.HDBackgroundImageUrl
+    if not hasText(art) then art = item.hdPosterUrl
+    showBackdrop(art)
+end sub
+
+sub showBackdrop(uri as Dynamic)
+    if hasText(uri)
+        m.backdrop.uri = uri
+        m.backdrop.visible = true
+        m.shade.visible = true
+    else
+        hideBackdrop()
+    end if
+end sub
+
+sub hideBackdrop()
+    m.backdrop.visible = false
+    m.shade.visible = false
+end sub
+
+' ---------- Categorias Xtream (carregadas ao abrir) ----------
+
+sub onCatTimer()
+    section = currentSection()
+    if m.view <> "browse" or not isLibrary(section) then return
+    idx = m.groupIdx[section]
+    if isLazy(getGroupNode(section, idx)) then requestCategory(section, idx)
+end sub
+
+sub requestCategory(section as String, listIdx as Integer)
+    if m.mode <> "xtream" then return
+    ri = rootIndex(section, listIdx)
+    key = section + "|" + ri.ToStr()
+    if m.catLoads.DoesExist(key) then return
+    node = m.roots[section].getChild(ri)
+    if node = invalid then return
+    t = CreateObject("roSGNode", "XtreamTask")
+    t.account = m.source
+    t.request = "category"
+    t.section = section
+    t.catId = node.catId
+    if section = "live" then t.favorites = loadFavorites()
+    t.target = { section: section, rootIdx: ri, key: key, gen: m.loadGen }
+    t.observeField("done", "onCategoryLoaded")
+    m.catLoads[key] = t
+    t.control = "run"
+end sub
+
+sub onCategoryLoaded(ev as Object)
+    t = ev.getRoSGNode()
+    tg = t.target
+    if tg.gen <> m.loadGen then return   ' a lista foi trocada enquanto carregava
+    m.catLoads.Delete(tg.key)
+    section = tg.section
+    root = m.roots[section]
+    old = root.getChild(tg.rootIdx)
+    if old = invalid then return
+    listIdx = tg.rootIdx
+    if section = "live" then listIdx = listIdx + 1
+
+    if hasText(t.error)
+        m.catErrors[tg.key] = t.error
+    else
+        node = t.result
+        node.title = old.title
+        root.replaceChild(node, tg.rootIdx)
+        favLoc = t.favLoc
+        if favLoc <> invalid
+            for each url in favLoc
+                m.favLoc[url] = favLoc[url]
+            end for
+        end if
+        item = m.lists[section].getChild(listIdx)
+        if item <> invalid then item.shortDescriptionLine1 = formatCount(node.getChildCount())
+    end if
+    if m.view = "browse" and currentSection() = section and m.groupIdx[section] = listIdx then showGroup(listIdx)
+end sub
+
+' ---------- Foco e menu lateral ----------
+
 sub setFocusArea(area as String)
     m.focusArea = area
-    if area = "tabs"
-        m.tabBar.setFocus(true)
+    if area = "rail"
+        m.railItems.setFocus(true)
+    else if area = "tiles"
+        m.homePanel.setFocus(true)
+    else if area = "favs"
+        m.homeFavs.setFocus(true)
     else if area = "list"
         m.groupList.setFocus(true)
     else if area = "grid"
         currentGrid().setFocus(true)
     else if area = "settings"
-        m.settingsButtons.setFocus(true)
+        m.settingsList.setFocus(true)
     end if
-    updateTabs()
+    updateTiles()
+    updateRail()
     updateHints()
 end sub
 
-' Desce das abas para o conteúdo da seção
+' Entra no conteúdo da seção aberta
 sub enterContent()
-    if currentSection() = "settings"
+    section = currentSection()
+    if section = "home"
+        setFocusArea("tiles")
+    else if section = "settings"
         setFocusArea("settings")
     else if gridHasItems()
         setFocusArea("grid")
     else if m.groupList.content <> invalid and m.groupList.content.getChildCount() > 0
         setFocusArea("list")
     else
-        setFocusArea("tabs")
+        setFocusArea("rail")
     end if
 end sub
 
-sub updateTabs()
-    for i = 0 to m.tabs.Count() - 1
+sub updateRail()
+    expanded = (m.focusArea = "rail" and m.view = "browse")
+    w = 120
+    if expanded then w = 380
+    m.railBg.width = w
+    m.railLine.translation = [w - 1, 0]
+    m.railFade.visible = expanded
+    m.railBrand.visible = expanded
+    for i = 0 to m.railItems.getChildCount() - 1
+        item = m.railItems.getChild(i)
+        item.expanded = expanded
         mode = "idle"
         if i = m.sectionIdx
-            if m.focusArea = "tabs"
+            if expanded
                 mode = "focused"
             else
                 mode = "selected"
             end if
         end if
-        m.tabs[i].mode = mode
+        item.mode = mode
+    end for
+end sub
+
+sub updateTiles()
+    for i = 0 to m.tiles.Count() - 1
+        m.tiles[i].focused = (m.focusArea = "tiles" and i = m.tileIdx)
     end for
 end sub
 
 sub updateHints()
     section = currentSection()
     area = m.focusArea
-    if area = "tabs"
-        h = [hint("swap_horiz", "", "Trocar seção"), hint("", "OK", "Entrar"), hint("arrow_back", "", "Sair")]
+    if area = "rail"
+        backText = "Início"
+        if section = "home" then backText = "Sair"
+        h = [hint("swap_vert", "", "Navegar"), hint("", "OK", "Abrir"), hint("arrow_back", "", backText)]
+    else if area = "tiles"
+        h = [hint("swap_horiz", "", "Escolher"), hint("", "OK", "Abrir"), hint("asterisk", "", "Configurações"), hint("arrow_back", "", "Menu")]
+    else if area = "favs"
+        h = [hint("", "OK", "Assistir"), hint("asterisk", "", "Tirar dos favoritos"), hint("arrow_back", "", "Voltar")]
     else if area = "list"
         h = [hint("swap_vert", "", "Categorias"), hint("asterisk", "", "Configurações"), hint("arrow_back", "", "Menu")]
     else if area = "settings"
@@ -437,12 +841,65 @@ sub updateHints()
     m.hints.hints = h
 end sub
 
+' Volta para onde o foco estava antes do player ou da série
 sub restoreBrowseFocus()
-    if currentSection() <> "settings" and gridHasItems()
-        setFocusArea("grid")
-    else
-        enterContent()
+    area = m.focusArea
+    if area = "grid" and not gridHasItems() then area = "list"
+    if area = "favs" and m.homeFavs.content <> invalid and m.homeFavs.content.getChildCount() = 0 then area = "tiles"
+    setFocusArea(area)
+    updateItemInfo()
+end sub
+
+' ---------- Início ----------
+
+sub refreshHome()
+    m.greeting.text = greetingText()
+    m.homeSource.text = "Lista: " + sourceLabel(m.source)
+    m.homeAccount.text = accountText()
+    names = ["live", "movies", "series"]
+    for i = 0 to 2
+        m.tiles[i].subtitle = tileSubtitle(names[i])
+    end for
+    n = 0
+    if m.favNode <> invalid
+        m.homeFavs.content = m.favNode
+        n = m.favNode.getChildCount()
     end if
+    m.homeFavs.visible = n > 0
+    m.favsEmpty.visible = (n = 0)
+    updateTiles()
+end sub
+
+function greetingText() as String
+    now = CreateObject("roDateTime")
+    now.ToLocalTime()
+    h = now.GetHours()
+    if h >= 5 and h < 12 then return "Bom dia"
+    if h >= 12 and h < 18 then return "Boa tarde"
+    return "Boa noite"
+end function
+
+function tileSubtitle(section as String) as String
+    root = m.roots[section]
+    if root = invalid then return ""
+    if m.mode = "xtream"
+        n = root.getChildCount()
+        if n = 0 then return "Nada nesta lista"
+        return pluralCount(n, "categoria", "categorias")
+    end if
+    if m.counts = invalid then return ""
+    if section = "live" then n = m.counts.live
+    if section = "movies" then n = m.counts.movies
+    if section = "series" then n = m.counts.series
+    if n = 0 then return "Nada nesta lista"
+    if section = "live" then return pluralCount(n, "canal", "canais")
+    if section = "movies" then return pluralCount(n, "filme", "filmes")
+    return pluralCount(n, "série", "séries")
+end function
+
+sub onHomeFavSelected()
+    idx = m.homeFavs.itemSelected
+    if m.favNode <> invalid then playLive(m.favNode, 0, idx)
 end sub
 
 ' ---------- Seleção ----------
@@ -458,26 +915,106 @@ sub onPosterSelected()
     if group = invalid then return
     idx = m.posterGrid.itemSelected
     if section = "series"
-        openSeries(group.getChild(idx), group.title)
+        openSeries(group, idx)
     else
         playVod(group, idx, false)
     end if
 end sub
 
-sub openSeries(show as Dynamic, groupTitle as String)
+sub openSeries(group as Object, idx as Integer)
+    show = group.getChild(idx)
     if show = invalid then return
     m.seriesShow = show
-    m.seriesPoster.uri = show.hdPosterUrl
-    m.seriesGroup.text = UCase(groupTitle)
-    m.seriesTitle.text = show.title
-    m.seriesMeta.text = pluralCount(show.getChildCount(), "episódio", "episódios")
-    m.episodeList.content = show
+    m.seriesRef = { group: group, idx: idx }
+    m.seriesGroupTitle = group.title
+    fillSeriesHeader(show)
     showView("series")
+    if show.hasField("seriesId") and show.getChildCount() = 0
+        ' Série Xtream: os episódios vêm do servidor agora
+        m.episodeList.visible = false
+        m.seriesLoading.visible = true
+        m.seriesSpinner.visible = true
+        m.seriesSpinner.control = "start"
+        m.seriesLoadingText.text = "Carregando episódios..."
+        m.seriesView.setFocus(true)
+        t = CreateObject("roSGNode", "XtreamTask")
+        t.account = m.source
+        t.request = "series"
+        t.seriesId = show.seriesId
+        t.observeField("done", "onSeriesLoaded")
+        m.seriesTask = t
+        t.control = "run"
+    else
+        showEpisodes(show)
+    end if
+end sub
+
+sub fillSeriesHeader(show as Object)
+    m.seriesPoster.uri = show.hdPosterUrl
+    m.seriesGroup.text = UCase(m.seriesGroupTitle)
+    m.seriesTitle.text = show.title
+    meta = show.shortDescriptionLine2
+    if show.getChildCount() > 0
+        eps = pluralCount(show.getChildCount(), "episódio", "episódios")
+        if hasText(meta)
+            meta = eps + "  ·  " + meta
+        else
+            meta = eps
+        end if
+    end if
+    m.seriesMeta.text = meta
+    m.seriesPlot.text = show.description
+    art = show.HDBackgroundImageUrl
+    if not hasText(art) then art = show.hdPosterUrl
+    showBackdrop(art)
+end sub
+
+sub showEpisodes(show as Object)
+    m.seriesLoading.visible = false
+    m.seriesSpinner.control = "stop"
+    m.episodeList.visible = true
+    m.episodeList.content = show
+    m.episodeList.jumpToItem = 0
     m.episodeList.setFocus(true)
+end sub
+
+sub onSeriesLoaded(ev as Object)
+    t = ev.getRoSGNode()
+    if m.seriesTask = invalid or not t.isSameNode(m.seriesTask) then return
+    m.seriesTask = invalid
+    if hasText(t.error)
+        m.seriesSpinner.control = "stop"
+        m.seriesSpinner.visible = false
+        m.seriesLoadingText.text = t.error
+        return
+    end if
+    old = m.seriesShow
+    show = t.result
+    if not hasText(show.title) then show.title = old.title
+    if not hasText(show.hdPosterUrl) then show.hdPosterUrl = old.hdPosterUrl
+    if not hasText(show.description) then show.description = old.description
+    if not hasText(show.shortDescriptionLine2) then show.shortDescriptionLine2 = old.shortDescriptionLine2
+    if not hasText(show.HDBackgroundImageUrl) then show.HDBackgroundImageUrl = old.HDBackgroundImageUrl
+    ' Guarda na categoria, para não pedir de novo
+    ref = m.seriesRef
+    cur = ref.group.getChild(ref.idx)
+    if cur <> invalid and cur.isSameNode(old) then ref.group.replaceChild(show, ref.idx)
+    m.seriesShow = show
+    if m.view = "series"
+        fillSeriesHeader(show)
+        showEpisodes(show)
+    end if
 end sub
 
 sub onEpisodeSelected()
     if m.seriesShow <> invalid then playVod(m.seriesShow, m.episodeList.itemSelected, true)
+end sub
+
+sub leaveSeries()
+    m.seriesTask = invalid
+    m.seriesSpinner.control = "stop"
+    showView("browse")
+    restoreBrowseFocus()
 end sub
 
 ' ---------- Favoritos (canais ao vivo) ----------
@@ -527,7 +1064,7 @@ sub toggleFavorite(item as Dynamic, groupIdx as Integer, itemIdx as Integer)
     if found >= 0
         favs.Delete(found)
         setFavFlag(item, false)
-        ' Desmarca também o canal original, caso a remoção venha da aba Favoritos
+        ' Desmarca também o canal original, caso a remoção venha dos Favoritos
         loc = m.favLoc[url]
         if loc <> invalid and m.roots.live <> invalid
             g = m.roots.live.getChild(loc[0])
@@ -548,9 +1085,15 @@ sub toggleFavorite(item as Dynamic, groupIdx as Integer, itemIdx as Integer)
     regWrite("favorites", FormatJson(favs))
     buildFavNode()
     m.lists.live.getChild(0).shortDescriptionLine1 = m.favNode.getChildCount().ToStr()
-    if m.view = "browse" and currentSection() = "live" and m.groupIdx.live = 0
-        showGroup(0)
-        if m.favNode.getChildCount() = 0 then setFocusArea("list")
+    if m.view = "browse"
+        section = currentSection()
+        if section = "live" and m.groupIdx.live = 0
+            showGroup(0)
+            if m.favNode.getChildCount() = 0 then setFocusArea("list")
+        else if section = "home"
+            refreshHome()
+            if m.favNode.getChildCount() = 0 and m.focusArea = "favs" then setFocusArea("tiles")
+        end if
     end if
 end sub
 
@@ -623,8 +1166,20 @@ sub startAttempt()
     c.HttpCertificatesFile = "common:/certs/ca-bundle.crt"
     copyHeaders(item, c)
     startPlayer(c, false)
-    m.osdStatus.color = "0xAEB9C6FF"
-    m.osdStatus.text = "Carregando..."
+    setOsdStatus("Carregando", "0xB3BDC9FF", true)
+end sub
+
+sub setOsdStatus(text as String, color as String, busy as Boolean)
+    m.osdStatus.text = text
+    m.osdStatus.color = color
+    m.osdSpinner.visible = busy
+    if busy
+        m.osdStatus.translation = [1370, 840]
+        m.osdSpinner.control = "start"
+    else
+        m.osdStatus.translation = [1440, 840]
+        m.osdSpinner.control = "stop"
+    end if
 end sub
 
 ' Filmes e episódios usam a barra de reprodução nativa do Roku (avançar, voltar, pausar)
@@ -643,6 +1198,8 @@ sub playVod(parent as Object, index as Integer, isSeries as Boolean)
     c.url = item.url
     c.streamFormat = vodFormat(item.url)
     c.HttpCertificatesFile = "common:/certs/ca-bundle.crt"
+    c.hdPosterUrl = item.hdPosterUrl
+    c.description = item.description
     copyHeaders(item, c)
     startPlayer(c, true)
 end sub
@@ -668,23 +1225,19 @@ sub onPlayerState()
         end if
     else if m.playMode = "live"
         if state = "playing"
-            m.osdStatus.color = "0x5B8CFFFF"
-            m.osdStatus.text = "AO VIVO"
+            setOsdStatus("AO VIVO", "0x17A2D8FF", false)
         else if state = "buffering"
-            m.osdStatus.color = "0xAEB9C6FF"
-            m.osdStatus.text = "Carregando..."
+            setOsdStatus("Carregando", "0xB3BDC9FF", true)
         else if state = "error"
             if m.attemptIdx + 1 < m.attempts.Count()
                 m.attemptIdx = m.attemptIdx + 1
                 startAttempt()
             else
-                m.osdStatus.color = "0xFF6B6BFF"
-                m.osdStatus.text = "Canal indisponível"
+                setOsdStatus("Canal indisponível", "0xFF6B6BFF", false)
                 showOsd(true)
             end if
         else if state = "finished"
-            m.osdStatus.color = "0xFF6B6BFF"
-            m.osdStatus.text = "Transmissão encerrada"
+            setOsdStatus("Transmissão encerrada", "0xFF6B6BFF", false)
             showOsd(true)
         end if
     end if
@@ -706,9 +1259,11 @@ sub stopPlayback()
     m.playMode = ""
     m.player.control = "stop"
     m.player.visible = false
+    m.osdSpinner.control = "stop"
     hideOsd()
     if m.returnView = "series"
         showView("series")
+        if m.seriesShow <> invalid then fillSeriesHeader(m.seriesShow)
         m.episodeList.setFocus(true)
     else if m.roots.live <> invalid
         showView("browse")
@@ -719,6 +1274,7 @@ end sub
 sub showOsd(persistent as Boolean)
     if m.playGroup = invalid then return
     item = m.playGroup.getChild(m.playIndex)
+    if item = invalid then return
     m.osdLogo.uri = logoOr(item.hdPosterUrl)
     m.osdNumber.text = (m.playIndex + 1).ToStr() + " / " + m.playGroup.getChildCount().ToStr()
     m.osdTitle.text = item.title
@@ -736,35 +1292,315 @@ end sub
 ' ---------- Configurações ----------
 
 sub refreshSettings()
-    label = playlistLabel()
-    if label <> ""
-        m.setUrl.text = label
+    label = sourceLabel(m.source)
+    if label = "" then label = "Nenhuma lista configurada"
+    m.setKind.text = sourceKindLabel(m.source)
+    m.setUrl.text = label
+    if m.info <> invalid
+        m.setAccount.text = accountText()
     else
-        m.setUrl.text = "Nenhuma lista configurada"
+        m.setAccount.text = "Lista sem login"
     end if
-    if m.counts <> invalid then m.setContent.text = countsText(m.counts)
     n = 0
     if m.favNode <> invalid then n = m.favNode.getChildCount()
-    m.setFavs.text = pluralCount(n, "canal favorito", "canais favoritos")
+    m.setContent.text = contentSummary() + "   ·   " + pluralCount(n, "favorito", "favoritos")
+
+    saved = savedSources().Count()
+    m.settingsActions = ["login", "code", "m3u", "free", "saved", "reload"]
+    focused = m.settingsList.itemFocused
+    m.settingsList.content = menuNode([
+        { icon: "person", title: "Entrar com usuário e senha", value: "Xtream" },
+        { icon: "pin", title: "Entrar com código", value: "Xtream" },
+        { icon: "keyboard", title: "Digitar link da lista M3U" },
+        { icon: "public", title: "Listas gratuitas", value: "Canais abertos" },
+        { icon: "format_list_bulleted", title: "Minhas listas", value: pluralCount(saved, "salva", "salvas") },
+        { icon: "refresh", title: "Recarregar lista atual" }
+    ])
+    if focused > 0 then m.settingsList.jumpToItem = focused
 end sub
 
-function countsText(c as Object) as String
-    return pluralCount(c.live, "canal", "canais") + "   ·   " + pluralCount(c.movies, "filme", "filmes") + "   ·   " + pluralCount(c.series, "série", "séries")
+sub onSettingsSelected()
+    runAction(m.settingsActions[m.settingsList.itemSelected], "settings")
+end sub
+
+sub runAction(action as String, origin as String)
+    if action = "login"
+        showLogin("login", "", true)
+    else if action = "code"
+        showLogin("code", "", true)
+    else if action = "m3u"
+        openKeyboard("m3u")
+    else if action = "free"
+        openFreeLists()
+    else if action = "saved"
+        openSavedLists()
+    else if action = "reload"
+        reloadSaved(origin)
+    end if
+end sub
+
+function viewOrigin() as String
+    if m.view = "welcome" then return "welcome"
+    if m.view = "login" then return "login"
+    return "settings"
 end function
 
-function isPlaylistUrl(url as String) as Boolean
-    return LCase(Left(url, 4)) = "http" and Instr(1, url, "://") > 0 and Len(url) > 10
+' ---------- Boas-vindas ----------
+
+sub showWelcome(message as String)
+    m.welcomeError.text = message
+    items = [
+        { icon: "person", title: "Entrar com usuário e senha", value: "Xtream" },
+        { icon: "pin", title: "Entrar com código", value: "Xtream" },
+        { icon: "keyboard", title: "Digitar link da lista M3U" },
+        { icon: "public", title: "Listas gratuitas", value: "Canais abertos" }
+    ]
+    m.welcomeActions = ["login", "code", "m3u", "free"]
+    if loadSource() <> invalid
+        ' A lista salva não carregou (sem internet, servidor fora do ar...)
+        items.Unshift({ icon: "refresh", title: "Tentar carregar de novo", value: sourceLabel(loadSource()) })
+        m.welcomeActions.Unshift("reload")
+    end if
+    if savedSources().Count() > 1
+        items.Push({ icon: "format_list_bulleted", title: "Minhas listas" })
+        m.welcomeActions.Push("saved")
+    end if
+    m.welcomeList.content = menuNode(items)
+    showView("welcome")
+    m.welcomeList.setFocus(true)
+end sub
+
+sub onWelcomeSelected()
+    runAction(m.welcomeActions[m.welcomeList.itemSelected], "welcome")
+end sub
+
+' ---------- Login Xtream ----------
+
+sub showLogin(mode as String, errorText as String, resetForm as Boolean)
+    m.loginMode = mode
+    if resetForm
+        m.loginForm = { server: "", user: "", pass: "", code: "" }
+        s = m.source
+        if s <> invalid and s.type = "xtream"
+            m.loginForm.server = s.server
+            m.loginForm.user = s.user
+            m.loginForm.pass = s.pass
+            if s.user = s.pass then m.loginForm.code = s.user
+        end if
+    end if
+    if mode = "code"
+        m.loginIcon.uri = iconUri("pin")
+        m.loginTitle.text = "Entrar com código"
+        m.loginHelp.text = "Digite o endereço do servidor e o código de acesso que o seu provedor mandou."
+        m.loginActions = ["server", "code", "submit"]
+    else
+        m.loginIcon.uri = iconUri("person")
+        m.loginTitle.text = "Entrar com usuário e senha"
+        m.loginHelp.text = "Use os dados que o seu provedor mandou: endereço do servidor (com a porta), usuário e senha."
+        m.loginActions = ["server", "user", "pass", "submit"]
+    end if
+    m.loginError.text = errorText
+    items = []
+    for each a in m.loginActions
+        items.Push(loginItem(a))
+    end for
+    m.loginList.content = menuNode(items)
+    showView("login")
+    m.loginList.setFocus(true)
+    if errorText <> "" then m.loginList.jumpToItem = 0
+end sub
+
+function loginItem(action as String) as Object
+    f = m.loginForm
+    if action = "server" then return { icon: "dns", title: "Servidor", value: valueOrHint(f.server) }
+    if action = "user" then return { icon: "person", title: "Usuário", value: valueOrHint(f.user) }
+    if action = "pass"
+        v = "Aperte OK para digitar"
+        if f.pass <> "" then v = String(Len(f.pass), "*")
+        return { icon: "password", title: "Senha", value: v }
+    end if
+    if action = "code" then return { icon: "pin", title: "Código", value: valueOrHint(f.code) }
+    return { icon: "login", title: "Entrar" }
 end function
 
-' Endereço da lista, ou o nome do arquivo quando ela veio do celular
-function playlistLabel() as String
-    url = regRead("playlist")
-    if not hasText(url) then return ""
-    if isPlaylistUrl(url) then return url
-    name = regRead("playlistName")
-    if not hasText(name) then name = "lista.m3u"
-    return "Arquivo enviado pelo celular: " + name
+function valueOrHint(v as String) as String
+    if v = "" then return "Aperte OK para digitar"
+    return v
 end function
+
+sub refreshLoginValues()
+    content = m.loginList.content
+    if content = invalid then return
+    for i = 0 to m.loginActions.Count() - 1
+        it = loginItem(m.loginActions[i])
+        node = content.getChild(i)
+        if node <> invalid and it.value <> invalid then node.shortDescriptionLine1 = it.value
+    end for
+end sub
+
+sub onLoginSelected()
+    action = m.loginActions[m.loginList.itemSelected]
+    if action = "submit"
+        submitLogin()
+    else
+        openKeyboard(action)
+    end if
+end sub
+
+sub submitLogin()
+    f = m.loginForm
+    server = normalizeServer(f.server)
+    if not isHttpUrl(server)
+        m.loginError.text = "Digite o endereço do servidor, por exemplo http://servidor.com:8080"
+        m.loginList.jumpToItem = 0
+        return
+    end if
+    if m.loginMode = "code"
+        if f.code = ""
+            m.loginError.text = "Digite o código de acesso."
+            m.loginList.jumpToItem = 1
+            return
+        end if
+        src = newXtreamSource(server, f.code, f.code)
+    else
+        if f.user = "" or f.pass = ""
+            m.loginError.text = "Digite o usuário e a senha."
+            m.loginList.jumpToItem = 1
+            return
+        end if
+        src = newXtreamSource(server, f.user, f.pass)
+    end if
+    startSource(src, "login")
+end sub
+
+sub leaveLogin()
+    if m.roots.live <> invalid
+        showView("browse")
+        setFocusArea(m.focusArea)
+    else
+        showWelcome("")
+    end if
+end sub
+
+' ---------- Teclado e diálogos ----------
+
+sub openKeyboard(field as String)
+    m.kbField = field
+    kb = CreateObject("roSGNode", "StandardKeyboardDialog")
+    kb.buttons = ["OK", "Cancelar"]
+    f = m.loginForm
+    if field = "m3u"
+        kb.title = "Link da lista M3U"
+        kb.message = ["Exemplo: http://meuservidor.com/lista.m3u", "Links get.php com usuário e senha entram como login, que carrega mais rápido."]
+        kb.text = "http://"
+        if m.source <> invalid and m.source.type = "m3u" and isHttpUrl(m.source.url) then kb.text = m.source.url
+    else if field = "server"
+        kb.title = "Servidor"
+        kb.message = ["Endereço que o provedor mandou, com a porta.", "Exemplo: http://servidor.com:8080"]
+        kb.text = f.server
+        if kb.text = "" then kb.text = "http://"
+    else if field = "user"
+        kb.title = "Usuário"
+        kb.text = f.user
+    else if field = "pass"
+        kb.title = "Senha"
+        kb.text = f.pass
+    else if field = "code"
+        kb.title = "Código de acesso"
+        kb.message = ["O código que o seu provedor mandou."]
+        kb.text = f.code
+    end if
+    kb.observeField("buttonSelected", "onKeyboardButton")
+    kb.observeField("wasClosed", "restoreFocus")
+    m.top.dialog = kb
+end sub
+
+sub onKeyboardButton()
+    kb = m.top.dialog
+    if kb = invalid then return
+    text = kb.text.Trim()
+    ok = (kb.buttonSelected = 0)
+    kb.close = true
+    if not ok then return
+    field = m.kbField
+    if field = "m3u"
+        if isHttpUrl(text)
+            startSource(newM3uSource(text), viewOrigin())
+        else
+            showToast("Endereço inválido")
+        end if
+        return
+    end if
+    m.loginForm[field] = text
+    refreshLoginValues()
+    ' Já desce para o próximo campo
+    if text <> ""
+        idx = m.loginList.itemFocused
+        if idx + 1 < m.loginActions.Count() then m.loginList.jumpToItem = idx + 1
+    end if
+end sub
+
+sub openFreeLists()
+    m.dialogKind = "free"
+    m.dialogItems = freeLists()
+    buttons = []
+    for each l in m.dialogItems
+        buttons.Push(l.title)
+    end for
+    buttons.Push("Cancelar")
+    openChoiceDialog("Listas gratuitas", ["Canais abertos e gratuitos, transmitidos pelas próprias emissoras."], buttons)
+end sub
+
+sub openSavedLists()
+    m.dialogKind = "saved"
+    m.dialogItems = savedSources()
+    curKey = ""
+    if m.source <> invalid then curKey = sourceKey(m.source)
+    buttons = []
+    for each s in m.dialogItems
+        label = sourceLabel(s)
+        if sourceKey(s) = curKey then label = label + "  (atual)"
+        buttons.Push(label)
+    end for
+    buttons.Push("Cancelar")
+    openChoiceDialog("Minhas listas", ["As últimas listas que você usou nesta TV."], buttons)
+end sub
+
+sub openChoiceDialog(title as String, message as Object, buttons as Object)
+    dlg = CreateObject("roSGNode", "StandardMessageDialog")
+    dlg.title = title
+    dlg.message = message
+    dlg.buttons = buttons
+    dlg.observeField("buttonSelected", "onChoiceButton")
+    dlg.observeField("wasClosed", "restoreFocus")
+    m.top.dialog = dlg
+end sub
+
+sub onChoiceButton()
+    dlg = m.top.dialog
+    if dlg = invalid then return
+    idx = dlg.buttonSelected
+    dlg.close = true
+    if idx < 0 or idx >= m.dialogItems.Count() then return
+    origin = viewOrigin()
+    if m.dialogKind = "free"
+        startSource(newM3uSource(m.dialogItems[idx].url), origin)
+    else if m.dialogKind = "saved"
+        startSource(m.dialogItems[idx], origin)
+    end if
+end sub
+
+sub restoreFocus()
+    if m.view = "welcome"
+        m.welcomeList.setFocus(true)
+    else if m.view = "login"
+        m.loginList.setFocus(true)
+    else if m.view = "browse"
+        setFocusArea(m.focusArea)
+    else if m.view = "loading"
+        m.top.setFocus(true)
+    end if
+end sub
 
 ' ---------- Configuração pelo celular ----------
 
@@ -775,88 +1611,41 @@ sub onWebAddress()
 end sub
 
 sub setWebStatus(state as String, message as String)
-    m.web.status = { state: state, url: playlistLabel(), message: message }
+    src = m.source
+    if state = "loading" and m.pending <> invalid then src = m.pending
+    m.web.status = { state: state, url: sourceLabel(src), message: message }
 end sub
 
 sub onWebRequest()
     req = m.web.request
     if req = invalid then return
-    if req.action = "url" and not isPlaylistUrl(req.url)
-        setWebStatus("error", "Endereço inválido. Use um link começando com http:// ou https://")
-        return
+    action = req.action
+    src = invalid
+    if action = "url"
+        if not isHttpUrl(req.url)
+            setWebStatus("error", "Endereço inválido. Use um link começando com http:// ou https://")
+            return
+        end if
+        src = newM3uSource(req.url)
+    else if action = "xtream"
+        server = normalizeServer(req.server)
+        if not isHttpUrl(server) or not hasText(req.user) or not hasText(req.pass)
+            setWebStatus("error", "Preencha o servidor (com http://), o usuário e a senha.")
+            return
+        end if
+        src = newXtreamSource(server, req.user, req.pass)
+    else if action = "file"
+        src = { type: "m3u", url: req.url, name: req.name }
+    else if action = "sample"
+        src = newM3uSource(freeLists()[0].url)
     end if
+
     ' Fecha o teclado ou o vídeo que estiver na tela
     if m.top.dialog <> invalid then m.top.dialog.close = true
-    if m.view = "player" then stopPlayback()
-    if req.action = "url"
-        savePlaylistAndLoad(req.url)
-    else if req.action = "file"
-        regWrite("playlistName", req.name)
-        savePlaylistAndLoad(req.url)
-    else
-        runAction(req.action)
-    end if
-end sub
-
-sub onSettingsButton()
-    runAction(m.settingsActions[m.settingsButtons.buttonSelected])
-end sub
-
-sub onWelcomeButton()
-    runAction(m.welcomeActions[m.welcomeButtons.buttonSelected])
-end sub
-
-sub runAction(action as String)
-    if action = "type"
-        openKeyboard()
-    else if action = "sample"
-        savePlaylistAndLoad(sampleUrl())
+    if src <> invalid
+        startSource(src, "web")
     else if action = "reload"
-        loadSavedPlaylist()
-    end if
-end sub
-
-sub showWelcome(message as String)
-    m.welcomeError.text = message
-    showView("welcome")
-    m.welcomeButtons.setFocus(true)
-end sub
-
-sub openKeyboard()
-    kb = CreateObject("roSGNode", "StandardKeyboardDialog")
-    kb.title = "Endereço da lista M3U"
-    kb.message = ["Exemplo: http://meuservidor.com/lista.m3u"]
-    kb.buttons = ["Salvar", "Cancelar"]
-    current = regRead("playlist")
-    if hasText(current) and isPlaylistUrl(current)
-        kb.text = current
-    else
-        kb.text = "http://"
-    end if
-    kb.observeField("buttonSelected", "onKeyboardButton")
-    kb.observeField("wasClosed", "onKeyboardClosed")
-    m.top.dialog = kb
-end sub
-
-sub onKeyboardButton()
-    kb = m.top.dialog
-    if kb = invalid then return
-    url = kb.text.Trim()
-    save = kb.buttonSelected = 0
-    kb.close = true
-    if not save then return
-    if isPlaylistUrl(url)
-        savePlaylistAndLoad(url)
-    else
-        showToast("Endereço inválido")
-    end if
-end sub
-
-sub onKeyboardClosed()
-    if m.view = "welcome"
-        m.welcomeButtons.setFocus(true)
-    else if m.view = "browse" and m.focusArea = "settings"
-        m.settingsButtons.setFocus(true)
+        reloadSaved("web")
     end if
 end sub
 
@@ -867,11 +1656,17 @@ sub showView(name as String)
     m.browse.visible = (name = "browse")
     m.seriesView.visible = (name = "series")
     m.welcome.visible = (name = "welcome")
+    m.loginView.visible = (name = "login")
     m.loading.visible = (name = "loading")
     if name = "loading"
         m.spinner.control = "start"
     else
         m.spinner.control = "stop"
+    end if
+    if name <> "browse" and name <> "series" then hideBackdrop()
+    if name <> "browse"
+        m.catTimer.control = "stop"
+        m.gridSpinner.control = "stop"
     end if
 end sub
 
@@ -890,6 +1685,12 @@ sub updateClock()
     now = CreateObject("roDateTime")
     now.ToLocalTime()
     m.clock.text = pad2(now.GetHours()) + ":" + pad2(now.GetMinutes())
+    days = { Sunday: "domingo", Monday: "segunda-feira", Tuesday: "terça-feira", Wednesday: "quarta-feira", Thursday: "quinta-feira", Friday: "sexta-feira", Saturday: "sábado" }
+    months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    day = days[now.GetWeekday()]
+    if day = invalid then day = ""
+    m.date.text = day + ", " + now.GetDayOfMonth().ToStr() + " de " + months[now.GetMonth() - 1]
+    if m.view = "browse" and currentSection() = "home" then m.greeting.text = greetingText()
 end sub
 
 ' ---------- Controle remoto ----------
@@ -899,44 +1700,102 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     if m.view = "player" then return handlePlayerKey(key)
     if m.view = "series" then return handleSeriesKey(key)
     if m.view = "browse" then return handleBrowseKey(key)
+    if m.view = "login"
+        if key = "back"
+            leaveLogin()
+            return true
+        end if
+        return false
+    end if
+    if m.view = "loading" and key = "back" and m.roots.live <> invalid
+        ' Desiste da lista nova e volta para a que já estava carregada
+        cancelLoad()
+        m.pending = invalid
+        setWebStatus("error", "Carregamento cancelado na TV.")
+        showView("browse")
+        restoreBrowseFocus()
+        return true
+    end if
     return false
 end function
 
 function handleBrowseKey(key as String) as Boolean
     area = m.focusArea
-    if area = "tabs"
-        if key = "left"
+    if area = "rail"
+        if key = "up"
             if m.sectionIdx > 0 then selectSection(m.sectionIdx - 1)
-            return true
-        else if key = "right"
+        else if key = "down"
             if m.sectionIdx < m.sections.Count() - 1 then selectSection(m.sectionIdx + 1)
-            return true
-        else if key = "down" or key = "OK"
+        else if key = "right" or key = "OK"
             enterContent()
-            return true
+        else if key = "back"
+            ' Voltar no menu: primeiro vai para o Início, depois fecha o app
+            if m.sectionIdx = 0 then return false
+            selectSection(0)
+        else if key <> "left"
+            return false
         end if
-        ' Voltar nas abas fecha o app
-        return false
+        return true
     end if
 
-    if area = "list"
+    if area = "tiles"
+        if key = "left"
+            if m.tileIdx > 0
+                m.tileIdx = m.tileIdx - 1
+                updateTiles()
+            else
+                setFocusArea("rail")
+            end if
+        else if key = "right"
+            if m.tileIdx < m.tiles.Count() - 1
+                m.tileIdx = m.tileIdx + 1
+                updateTiles()
+            end if
+        else if key = "down"
+            if m.favNode <> invalid and m.favNode.getChildCount() > 0 then setFocusArea("favs")
+        else if key = "OK"
+            selectSection(m.tileIdx + 1)
+            enterContent()
+        else if key = "back"
+            setFocusArea("rail")
+        else if key = "options"
+            selectSection(4)
+            setFocusArea("settings")
+        else if key <> "up"
+            return false
+        end if
+        return true
+    end if
+
+    if area = "favs"
         if key = "up" or key = "back"
-            setFocusArea("tabs")
+            setFocusArea("tiles")
+            return true
+        else if key = "left"
+            setFocusArea("rail")
+            return true
+        else if key = "options"
+            idx = m.homeFavs.itemFocused
+            if m.favNode <> invalid then toggleFavorite(m.favNode.getChild(idx), 0, idx)
+            return true
+        end if
+    else if area = "list"
+        if key = "left" or key = "back"
+            setFocusArea("rail")
             return true
         else if key = "right"
             if gridHasItems() then setFocusArea("grid")
             return true
         else if key = "options"
-            selectSection(3)
+            selectSection(4)
             setFocusArea("settings")
             return true
         end if
     else if area = "grid"
-        if key = "up"
-            setFocusArea("tabs")
-            return true
-        else if key = "left" or key = "back"
+        if key = "left" or key = "back"
             setFocusArea("list")
+            return true
+        else if key = "up"
             return true
         else if key = "options"
             if currentSection() = "live"
@@ -947,8 +1806,8 @@ function handleBrowseKey(key as String) as Boolean
             return true
         end if
     else if area = "settings"
-        if key = "up" or key = "back"
-            setFocusArea("tabs")
+        if key = "left" or key = "back"
+            setFocusArea("rail")
             return true
         end if
     end if
@@ -957,8 +1816,7 @@ end function
 
 function handleSeriesKey(key as String) as Boolean
     if key = "back"
-        showView("browse")
-        restoreBrowseFocus()
+        leaveSeries()
         return true
     end if
     return false

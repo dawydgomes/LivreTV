@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conversa com servidores Xtream Codes (player_api.php) em segundo plano.
+     request = "login":    confere usuário e senha e traz as categorias das três seções
+     request = "category": traz os itens de uma categoria (section + catId)
+     request = "series":   traz os episódios de uma série (seriesId) -->
+<component name="XtreamTask" extends="Task">
+  <interface>
+    <field id="account" type="assocarray"/>
+    <field id="request" type="string"/>
+    <field id="section" type="string"/>
+    <field id="catId" type="string"/>
+    <field id="seriesId" type="string"/>
+    <field id="favorites" type="array"/>
+    <!-- Onde o pedido vai ser aplicado na tela (posição da categoria ou da série) -->
+    <field id="target" type="assocarray"/>
+
+    <field id="live" type="node"/>
+    <field id="movies" type="node"/>
+    <field id="series" type="node"/>
+    <field id="result" type="node"/>
+    <field id="info" type="assocarray"/>
+    <field id="favLoc" type="assocarray"/>
+    <field id="stage" type="string"/>
+    <field id="progress" type="integer" value="-1"/>
+    <field id="error" type="string"/>
+    <!-- O servidor não tem a API Xtream: dá para tentar como lista M3U -->
+    <field id="noApi" type="boolean"/>
+    <field id="done" type="boolean" alwaysNotify="true"/>
+  </interface>
+  <script type="text/brightscript" uri="XtreamTask.brs"/>
+  <script type="text/brightscript" uri="Utils.brs"/>
+</component>

@@ -6,7 +6,7 @@
     <field id="address" type="string"/>
     <!-- { state: "none" | "loading" | "ok" | "error", url, message }, preenchido pela MainScene -->
     <field id="status" type="assocarray"/>
-    <!-- { action: "url" | "sample" | "reload", url } vindo do celular -->
+    <!-- { action: "url" | "xtream" | "file" | "sample" | "reload", url, server, user, pass } vindo do celular -->
     <field id="request" type="assocarray" alwaysNotify="true"/>
   </interface>
   <script type="text/brightscript" uri="WebConfigTask.brs"/>

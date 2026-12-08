@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloco grande da tela inicial (Ao vivo, Filmes, Séries) -->
+<component name="HomeTile" extends="Group">
+  <interface>
+    <field id="tileUri" type="string" onChange="onTile"/>
+    <field id="iconUri" type="string" onChange="onIcon"/>
+    <field id="title" type="string" onChange="onTitle"/>
+    <field id="subtitle" type="string" onChange="onSubtitle"/>
+    <field id="focused" type="boolean" onChange="onFocused"/>
+  </interface>
+  <script type="text/brightscript" uri="HomeTile.brs"/>
+  <children>
+    <Poster id="ring" uri="pkg:/images/ring.9.png" translation="[-10,-10]" width="540" height="320" visible="false"/>
+    <Poster id="tile" width="520" height="300" opacity="0.8"/>
+    <Poster id="icon" translation="[40,40]" width="96" height="96"/>
+    <Label id="title" translation="[40,176]" width="450" color="0xFFFFFFFF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="46"/>
+    </Label>
+    <Label id="subtitle" translation="[42,238]" width="450" color="0xFFFFFFD9">
+      <Font role="font" uri="font:SystemFontFile" size="26"/>
+    </Label>
+  </children>
+</component>

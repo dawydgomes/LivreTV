@@ -10,7 +10,8 @@
     <field id="counts" type="assocarray"/>
     <field id="favLoc" type="assocarray"/>
     <field id="error" type="string"/>
-    <field id="progress" type="integer"/>
+    <field id="stage" type="string"/>
+    <field id="progress" type="integer" value="-1"/>
     <field id="done" type="boolean" alwaysNotify="true"/>
   </interface>
   <script type="text/brightscript" uri="PlaylistTask.brs"/>

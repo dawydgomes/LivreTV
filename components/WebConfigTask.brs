@@ -233,17 +233,23 @@ sub handleRequest(sock as Object, head as String, body as String)
     else if method = "POST" and path = "/acao"
         form = parseForm(body)
         action = form.acao
-        if action <> "url" and action <> "sample" and action <> "reload"
+        if action <> "url" and action <> "sample" and action <> "reload" and action <> "xtream" and action <> "codigo"
             sendText(sock, "400 Bad Request", "text/plain", "")
             return
         end if
         url = form.url
+        ' Login com código: o mesmo código vale como usuário e senha
+        if action = "codigo"
+            action = "xtream"
+            form.usuario = form.codigo
+            form.senha = form.codigo
+        end if
         ' Responde "carregando" já, antes da TV processar o pedido
         st = m.top.status
         st.state = "loading"
         st.message = "Enviando para a TV..."
         m.top.status = st
-        m.top.request = { action: action, url: url.Trim() }
+        m.top.request = { action: action, url: url.Trim(), server: form.servidor.Trim(), user: form.usuario.Trim(), pass: form.senha.Trim() }
         if form.js = "1"
             sendText(sock, "204 No Content", "text/plain", "")
         else
@@ -256,7 +262,7 @@ sub handleRequest(sock as Object, head as String, body as String)
 end sub
 
 function parseForm(body as String) as Object
-    form = { acao: "", url: "", js: "", nome: "" }
+    form = { acao: "", url: "", js: "", nome: "", servidor: "", usuario: "", senha: "", codigo: "" }
     for each pair in body.Split("&")
         eq = Instr(1, pair, "=")
         if eq > 0

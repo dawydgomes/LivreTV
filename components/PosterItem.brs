@@ -12,11 +12,13 @@ sub onContent()
     if c = invalid then return
     m.title.text = c.title
     m.art.uri = c.hdPosterUrl
-    ' Série = nó com episódios dentro
+    ' Série = nó com episódios dentro, ou série Xtream (episódios vêm ao abrir)
     episodes = c.getChildCount()
     m.badge.visible = episodes > 0
     if episodes > 0
         m.badgeText.text = episodes.ToStr() + " ep."
+        m.placeholder.uri = iconUri("video_library")
+    else if c.hasField("seriesId")
         m.placeholder.uri = iconUri("video_library")
     else
         m.placeholder.uri = iconUri("movie")
@@ -33,6 +35,6 @@ sub onFocus()
     if p > 0.5 and m.top.gridHasFocus
         m.title.color = "0xFFFFFFFF"
     else
-        m.title.color = "0xAEB9C6FF"
+        m.title.color = "0xB3BDC9FF"
     end if
 end sub

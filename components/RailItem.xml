@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item do menu lateral: só o ícone com o menu fechado, ícone + nome aberto.
+     mode = idle | selected | focused -->
+<component name="RailItem" extends="Group">
+  <interface>
+    <field id="iconUri" type="string" onChange="onIcon"/>
+    <field id="text" type="string" onChange="onText"/>
+    <field id="expanded" type="boolean" onChange="onLayout"/>
+    <field id="mode" type="string" value="idle" onChange="onMode"/>
+  </interface>
+  <script type="text/brightscript" uri="RailItem.brs"/>
+  <children>
+    <Poster id="bg" uri="pkg:/images/round.9.png" width="80" height="76" opacity="0"/>
+    <Rectangle id="mark" translation="[0,22]" width="5" height="32" color="0x17A2D8FF" visible="false"/>
+    <Poster id="icon" translation="[22,20]" width="36" height="36" blendColor="0x8C97A6FF"/>
+    <Label id="label" translation="[82,0]" width="240" height="76" vertAlign="center" color="0xB3BDC9FF" visible="false">
+      <Font role="font" uri="font:SystemFontFile" size="30"/>
+    </Label>
+  </children>
+</component>

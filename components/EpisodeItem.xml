@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Linha da lista de episódios: "T1 · E02" + título -->
+<!-- Linha da lista de episódios: "T1 · E02" + título + duração -->
 <component name="EpisodeItem" extends="Group">
   <interface>
     <field id="itemContent" type="node" onChange="onContent"/>
@@ -8,12 +8,15 @@
   </interface>
   <script type="text/brightscript" uri="EpisodeItem.brs"/>
   <children>
-    <Poster id="bg" uri="pkg:/images/round.9.png" width="1240" height="84" blendColor="0x19212CFF"/>
-    <Label id="code" translation="[32,0]" width="170" height="84" vertAlign="center" color="0x5B8CFFFF">
+    <Poster id="bg" uri="pkg:/images/round.9.png" width="1240" height="80" blendColor="0x18202AFF"/>
+    <Label id="code" translation="[32,0]" width="170" height="80" vertAlign="center" color="0x17A2D8FF">
       <Font role="font" uri="font:BoldSystemFontFile" size="26"/>
     </Label>
-    <Label id="title" translation="[210,0]" width="990" height="84" vertAlign="center" color="0xAEB9C6FF">
+    <Label id="title" translation="[210,0]" width="840" height="80" vertAlign="center" color="0xB3BDC9FF">
       <Font role="font" uri="font:SystemFontFile" size="28"/>
+    </Label>
+    <Label id="duration" translation="[1060,0]" width="150" height="80" horizAlign="right" vertAlign="center" color="0x6E7A89FF">
+      <Font role="font" uri="font:SystemFontFile" size="24"/>
     </Label>
   </children>
 </component>

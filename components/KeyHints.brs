@@ -13,7 +13,7 @@ sub onHints()
         label = CreateObject("roSGNode", "Label")
         label.text = h.text
         label.font = m.textFont
-        label.color = "0x8B98A8FF"
+        label.color = "0x8C97A6FF"
         m.top.appendChild(label)
         spacings.Push(10)
         spacings.Push(36)
@@ -25,7 +25,7 @@ function makeChip(h as Object) as Object
     chip = CreateObject("roSGNode", "Group")
     bg = chip.createChild("Poster")
     bg.uri = "pkg:/images/round.9.png"
-    bg.blendColor = "0x1E2733FF"
+    bg.blendColor = "0x222C38FF"
     bg.height = 40
     if hasText(h.icon)
         bg.width = 44
@@ -34,13 +34,13 @@ function makeChip(h as Object) as Object
         icon.width = 28
         icon.height = 28
         icon.translation = [8, 6]
-        icon.blendColor = "0xE6EDF3FF"
+        icon.blendColor = "0xF2F5F8FF"
     else
         bg.width = 60
         key = chip.createChild("Label")
         key.text = h.key
         key.font = m.keyFont
-        key.color = "0xE6EDF3FF"
+        key.color = "0xF2F5F8FF"
         key.width = 60
         key.height = 40
         key.horizAlign = "center"

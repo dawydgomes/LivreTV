@@ -18,6 +18,11 @@ const ICONS = [
   // favoritos e estados
   ['star', 'star'], ['star_fill', 'star-fill'], ['error', 'error'], ['link', 'link'], ['playlist_play', 'playlist_play'],
   ['smartphone', 'mobile'],
+  // login, conta e configurações
+  ['home', 'home'], ['dns', 'dns'], ['person', 'person'], ['password', 'password'], ['pin', 'pin'],
+  ['login', 'login'], ['event', 'event'], ['check_circle', 'check_circle'], ['devices', 'devices'],
+  ['format_list_bulleted', 'format_list_bulleted'], ['refresh', 'refresh'], ['keyboard', 'keyboard'],
+  ['folder', 'folder'], ['schedule', 'schedule'], ['visibility', 'visibility'], ['wifi', 'wifi'],
   // categorias
   ['newspaper', 'newspaper'], ['sports_soccer', 'sports_soccer'], ['music_note', 'music_note'],
   ['child_care', 'child_care'], ['church', 'church'], ['school', 'school'], ['account_balance', 'account_balance'],

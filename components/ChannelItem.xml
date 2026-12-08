@@ -9,12 +9,12 @@
   <script type="text/brightscript" uri="ChannelItem.brs"/>
   <script type="text/brightscript" uri="Utils.brs"/>
   <children>
-    <Poster id="card" uri="pkg:/images/round.9.png" width="300" height="200" blendColor="0x19212CFF"/>
-    <Poster id="ring" uri="pkg:/images/ring.9.png" width="300" height="200" blendColor="0x5B8CFFFF" opacity="0"/>
-    <Poster id="logo" translation="[40,18]" width="220" height="116"
-            loadWidth="220" loadHeight="116" loadDisplayMode="scaleToFit"
+    <Poster id="card" uri="pkg:/images/round.9.png" width="300" height="220" blendColor="0x18202AFF"/>
+    <Poster id="ring" uri="pkg:/images/ring.9.png" width="300" height="220" blendColor="0x17A2D8FF" opacity="0"/>
+    <Poster id="logo" translation="[40,22]" width="220" height="128"
+            loadWidth="220" loadHeight="128" loadDisplayMode="scaleToFit"
             loadingBitmapUri="pkg:/images/tv.png" failedBitmapUri="pkg:/images/tv.png"/>
-    <Label id="name" translation="[16,146]" width="268" height="40" horizAlign="center" vertAlign="center" color="0xAEB9C6FF">
+    <Label id="name" translation="[16,164]" width="268" height="40" horizAlign="center" vertAlign="center" color="0xB3BDC9FF">
       <Font role="font" uri="font:SystemFontFile" size="24"/>
     </Label>
     <Poster id="fav" uri="pkg:/images/icons/star_fill.png" translation="[258,10]" width="32" height="32"

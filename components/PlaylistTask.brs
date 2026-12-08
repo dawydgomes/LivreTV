@@ -32,6 +32,8 @@ sub loadPlaylist()
         if f.u <> invalid then favSet[f.u] = true
     end for
 
+    m.top.stage = "Organizando canais, filmes e séries..."
+    m.top.progress = 0
     try
         result = parseFile(path, favSet)
     catch e
@@ -67,12 +69,33 @@ function download(url as String) as Dynamic
     xfer.EnableEncodings(true)
     if not xfer.AsyncGetToFile(path) then return invalid
 
-    msg = wait(120000, port)
-    if type(msg) <> "roUrlEvent"
-        xfer.AsyncCancel()
-        m.downloadError = "O servidor da lista demorou demais para responder."
-        return invalid
-    end if
+    ' Sem tempo limite fixo: listas grandes em internet lenta demoram.
+    ' Só desiste se o servidor ficar 60 s sem mandar nada.
+    fs = CreateObject("roFileSystem")
+    m.top.stage = "Conectando ao servidor da lista..."
+    lastSize = -1
+    idle = 0
+    msg = invalid
+    while true
+        msg = wait(500, port)
+        if type(msg) = "roUrlEvent" then exit while
+        size = 0
+        st = fs.Stat(path)
+        if st <> invalid and st.size <> invalid then size = st.size
+        if size <> lastSize
+            lastSize = size
+            idle = 0
+            if size > 0 then m.top.stage = "Baixando a lista... " + formatMb(size)
+        else
+            idle = idle + 500
+            if idle >= 60000
+                xfer.AsyncCancel()
+                DeleteFile(path)
+                m.downloadError = "O servidor da lista parou de responder. Tente de novo em instantes."
+                return invalid
+            end if
+        end if
+    end while
     code = msg.GetResponseCode()
     if code <> 200
         if code > 0
@@ -154,14 +177,13 @@ sub parseLine(p as Object, raw as String)
         lo = LCase(opt)
         if Left(lo, 16) = "http-user-agent=" then p.headers.Push("User-Agent:" + Mid(opt, 17))
         if Left(lo, 14) = "http-referrer=" then p.headers.Push("Referer:" + Mid(opt, 15))
-    else if Instr(1, line, "://") > 0 and Left(line, 1) <> "#"
-        if p.counts.movies + p.counts.episodes >= maxVod()
-            if classify(line, "", false) <> "live"
-                p.counts.skipped = p.counts.skipped + 1
-                p.extinf = ""
-                p.headers = []
-                return
-            end if
+    else if Left(line, 1) <> "#" and Instr(1, line, "://") > 0
+        kind = urlKind(line)
+        if kind <> "live" and p.counts.movies + p.counts.episodes >= maxVod()
+            p.counts.skipped = p.counts.skipped + 1
+            p.extinf = ""
+            p.headers = []
+            return
         end if
         if p.extinf <> ""
             info = parseExtInf(p.extinf)
@@ -169,8 +191,16 @@ sub parseLine(p as Object, raw as String)
             info = { name: line, logo: "", group: "" }
         end if
         if info.group = "" then info.group = p.extgrp
-        ep = p.epRegex.Match(info.name)
-        kind = classify(line, info.group, ep.Count() > 0)
+        ' O nome só é analisado (S01E02) quando o item é filme ou série
+        ep = []
+        if kind <> "live" then ep = p.epRegex.Match(info.name)
+        if kind = "file"
+            if ep.Count() > 0 or looksLikeSeries(info.group)
+                kind = "series"
+            else
+                kind = "movie"
+            end if
+        end if
         groupName = cleanGroup(info.group)
 
         if kind = "live"
@@ -222,27 +252,27 @@ sub parseLine(p as Object, raw as String)
     end if
 end sub
 
-' Decide se a entrada é canal ao vivo, filme ou episódio de série.
+' Decide pelo endereço se a entrada é canal ao vivo, filme, série, ou um
+' arquivo de vídeo que depende do nome ("file").
 ' Servidores Xtream usam /movie/ e /series/ na URL. Nas outras listas,
 ' só é filme ou série o que aponta para um arquivo de vídeo (.mp4, .mkv...):
 ' categorias como "Filmes e Séries" muitas vezes são canais ao vivo.
-function classify(url as String, group as String, isEpisode as Boolean) as String
+function urlKind(url as String) as String
     u = LCase(url)
     if Instr(1, u, "/movie/") > 0 then return "movie"
     if Instr(1, u, "/series/") > 0 then return "series"
     if Instr(1, u, "/live/") > 0 then return "live"
-
     ext = extensionOf(u)
-    isFile = (ext = "mp4" or ext = "mkv" or ext = "avi" or ext = "mov" or ext = "webm")
-    if not isFile then return "live"
-    if isEpisode then return "series"
+    if ext = "mp4" or ext = "mkv" or ext = "avi" or ext = "mov" or ext = "webm" then return "file"
+    return "live"
+end function
 
+function looksLikeSeries(group as String) as Boolean
     g = LCase(group)
-    seriesWords = ["serie", "ries", "temporada", "season"]
-    for each w in seriesWords
-        if Instr(1, g, w) > 0 then return "series"
+    for each w in ["serie", "ries", "temporada", "season"]
+        if Instr(1, g, w) > 0 then return true
     end for
-    return "movie"
+    return false
 end function
 
 function extensionOf(lowerUrl as String) as String

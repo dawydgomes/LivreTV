@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Anel de carregamento: arco com cauda que gira sobre um trilho discreto.
+     control = "start" | "stop". Com iconUri, um ícone pulsa no centro. -->
+<component name="LoadingSpinner" extends="Group">
+  <interface>
+    <field id="size" type="float" value="160" onChange="onSize"/>
+    <field id="color" type="color" value="0x17A2D8FF" onChange="onColor"/>
+    <field id="iconUri" type="string" onChange="onIcon"/>
+    <field id="control" type="string" onChange="onControl"/>
+  </interface>
+  <script type="text/brightscript" uri="LoadingSpinner.brs"/>
+  <children>
+    <Poster id="track" uri="pkg:/images/loader_track.png" opacity="0.12"/>
+    <Poster id="arc" uri="pkg:/images/loader_arc.png" blendColor="0x17A2D8FF"/>
+    <Poster id="icon" visible="false" blendColor="0x17A2D8FF"/>
+    <Animation id="spin" duration="0.9" repeat="true" easeFunction="linear">
+      <FloatFieldInterpolator key="[0.0, 1.0]" keyValue="[0.0, -6.2831853]" fieldToInterp="arc.rotation"/>
+    </Animation>
+    <Animation id="pulse" duration="1.6" repeat="true" easeFunction="inOutQuad">
+      <FloatFieldInterpolator key="[0.0, 0.5, 1.0]" keyValue="[0.35, 1.0, 0.35]" fieldToInterp="icon.opacity"/>
+    </Animation>
+  </children>
+</component>

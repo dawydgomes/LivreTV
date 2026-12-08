@@ -26,25 +26,25 @@ sub onFocus()
     p = m.top.focusPercent
     m.bg.opacity = p
     if m.top.listHasFocus
-        m.bg.blendColor = "0x5B8CFFFF"
+        m.bg.blendColor = "0x17A2D8FF"
         if p > 0.5
             m.title.color = "0xFFFFFFFF"
-            m.count.color = "0xE6EDF3FF"
+            m.count.color = "0xF2F5F8FF"
             m.icon.blendColor = "0xFFFFFFFF"
         else
-            m.title.color = "0xAEB9C6FF"
-            m.count.color = "0x6B7888FF"
-            m.icon.blendColor = "0x8B98A8FF"
+            m.title.color = "0xB3BDC9FF"
+            m.count.color = "0x6E7A89FF"
+            m.icon.blendColor = "0x8C97A6FF"
         end if
     else
         ' Lista sem foco: mantém uma marca discreta na categoria aberta
-        m.bg.blendColor = "0x1E2733FF"
-        m.title.color = "0xAEB9C6FF"
-        m.count.color = "0x6B7888FF"
+        m.bg.blendColor = "0x222C38FF"
+        m.title.color = "0xB3BDC9FF"
+        m.count.color = "0x6E7A89FF"
         if p > 0.5
-            m.icon.blendColor = "0x5B8CFFFF"
+            m.icon.blendColor = "0x17A2D8FF"
         else
-            m.icon.blendColor = "0x8B98A8FF"
+            m.icon.blendColor = "0x8C97A6FF"
         end if
     end if
 end sub

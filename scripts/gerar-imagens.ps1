@@ -8,9 +8,9 @@ $out = Join-Path $root 'images'
 New-Item -ItemType Directory -Force $out | Out-Null
 
 function C([string]$hex) { [System.Drawing.ColorTranslator]::FromHtml($hex) }
-$bg = C '#0B0F14'
-$accent = C '#5B8CFF'
-$accent2 = C '#8B5CF6'
+$bg = C '#0A0E13'
+$accent = C '#17A2D8'
+$accent2 = C '#1246B8'
 $white = [System.Drawing.Color]::White
 
 function New-Canvas([int]$w, [int]$h) {
@@ -117,19 +117,13 @@ Make-Splash 1280 720 'splash_hd.png'
 Make-NinePatch 'round.9.png' $white 48 14 0
 Make-NinePatch 'ring.9.png' $white 48 14 4
 Make-NinePatch 'btn_focus.9.png' $accent 48 14 0
-Make-NinePatch 'btn_idle.9.png' (C '#19212C') 48 14 0
+Make-NinePatch 'btn_idle.9.png' (C '#18202A') 48 14 0
 
 # Logo genérica para canais sem imagem
 $c = New-Canvas 220 140
-Draw-TvGlyph $c.G 110 76 92 (C '#3A4553') 6
+Draw-TvGlyph $c.G 110 76 92 (C '#3A4656') 6
 Save-Canvas $c 'tv.png'
 
-# Spinner de carregamento
-$c = New-Canvas 96 96
-$pen = [System.Drawing.Pen]::new($accent, 9)
-$pen.StartCap = 'Round'
-$pen.EndCap = 'Round'
-$c.G.DrawArc($pen, 8, 8, 80, 80, 0, 280)
-Save-Canvas $c 'spinner.png'
+# O anel de carregamento e os blocos da tela inicial vêm de scripts/gerar-graficos.mjs
 
 Write-Host "Imagens geradas em $out"
