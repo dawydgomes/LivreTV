@@ -80,6 +80,32 @@ function anyToStr(v as Dynamic) as String
     return ""
 end function
 
+' ---------- Nomes de categoria ----------
+
+' Listas públicas (iptv-org, iptv-com) usam categorias em inglês.
+' A busca na tabela não diferencia maiúsculas de minúsculas.
+function categoryNames() as Object
+    return {
+        "animation": "Animação", "auto": "Automóveis", "business": "Negócios", "cartoons": "Desenhos",
+        "classic": "Clássicos", "comedy": "Comédia", "cooking": "Culinária", "culture": "Cultura",
+        "documentary": "Documentários", "documentaries": "Documentários", "education": "Educação",
+        "entertainment": "Entretenimento", "family": "Família", "general": "Geral", "interactive": "Interativos",
+        "kids": "Infantil", "legislative": "Legislativo", "lifestyle": "Estilo de vida", "local": "Locais",
+        "movies": "Filmes", "music": "Música", "news": "Notícias", "other": "Outros", "others": "Outros",
+        "outdoor": "Ao ar livre", "public": "Serviço público", "regional": "Regionais", "relax": "Relaxar",
+        "religion": "Religião", "religious": "Religião", "science": "Ciência", "series": "Séries",
+        "shop": "Compras", "shopping": "Compras", "sport": "Esportes", "sports": "Esportes",
+        "travel": "Viagem", "weather": "Clima", "undefined": "Sem categoria", "uncategorized": "Sem categoria",
+        "xxx": "Adulto"
+    }
+end function
+
+function translateCategory(name as String, names as Object) as String
+    t = names[name]
+    if t <> invalid then return t
+    return name
+end function
+
 ' ---------- Lista atual (M3U ou login Xtream) ----------
 ' { type: "m3u", url, name }                     link ou arquivo enviado pelo celular
 ' { type: "xtream", server, user, pass, m3u }    servidor + usuário + senha (ou código)

@@ -405,7 +405,9 @@ end function
 function categoryIcon(title as String, section as String) as String
     t = LCase(title)
     rules = [
-        ["favorit", "star"], ["notíc", "newspaper"], ["notic", "newspaper"], ["news", "newspaper"], ["jornal", "newspaper"],
+        ["favorit", "star"], ["sem categoria", "category"], ["outros", "category"], ["notíc", "newspaper"],
+        ["cultura", "theater_comedy"], ["entreten", "sentiment_very_satisfied"], ["famíl", "child_care"],
+        ["ciênc", "rocket_launch"], ["clima", "public"], ["viagem", "public"], ["ao ar livre", "pets"], ["notic", "newspaper"], ["news", "newspaper"], ["jornal", "newspaper"],
         ["esport", "sports_soccer"], ["sport", "sports_soccer"], ["futebol", "sports_soccer"], ["premiere", "sports_soccer"],
         ["sica", "music_note"], ["music", "music_note"], ["show", "music_note"],
         ["anima", "animation"], ["anime", "animation"], ["desenho", "animation"],

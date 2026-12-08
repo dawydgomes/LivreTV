@@ -142,6 +142,7 @@ end function
 ' Categorias ficam vazias e marcadas com "lazy": os itens vêm quando abrir
 function categoryRoot(action as String) as Object
     root = CreateObject("roSGNode", "ContentNode")
+    names = categoryNames()
     text = httpGet(apiUrl(action, ""), 30000)
     if text = invalid then return root
     data = ParseJson(text)
@@ -151,7 +152,7 @@ function categoryRoot(action as String) as Object
             node = root.createChild("ContentNode")
             name = anyToStr(c.category_name).Trim()
             if name = "" then name = "Outros"
-            node.title = name
+            node.title = translateCategory(name, names)
             node.addFields({ catId: anyToStr(c.category_id), lazy: true })
         end if
     end for

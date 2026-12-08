@@ -132,6 +132,7 @@ function parseFile(path as String, favSet as Object) as Object
         live: newSection(), movies: newSection(), series: newSection(),
         shows: {}, favLoc: {}, favSet: favSet, extinf: "", extgrp: "", headers: [], sample: "",
         counts: { live: 0, movies: 0, series: 0, episodes: 0, skipped: 0 },
+        catNames: categoryNames(),
         epRegex: CreateObject("roRegex", "^(.*?)[\s._|:-]*[Ss](\d{1,2})[\s._-]*[Ee](\d{1,3})(.*)$", "")
     }
     st = CreateObject("roFileSystem").Stat(path)
@@ -201,7 +202,7 @@ sub parseLine(p as Object, raw as String)
                 kind = "movie"
             end if
         end if
-        groupName = cleanGroup(info.group)
+        groupName = cleanGroup(info.group, p.catNames)
 
         if kind = "live"
             g = sectionGroup(p.live, groupName)
@@ -286,12 +287,12 @@ function extensionOf(lowerUrl as String) as String
     return dot[dot.Count() - 1]
 end function
 
-' "Filmes | Ação" vira "Ação"
-function cleanGroup(group as String) as String
+' "Filmes | Ação" vira "Ação"; "News" vira "Notícias"
+function cleanGroup(group as String, names as Object) as String
     parts = group.Split("|")
     name = parts[parts.Count() - 1].Trim()
-    if name = "" then name = "Outros"
-    return name
+    if name = "" then return "Outros"
+    return translateCategory(name, names)
 end function
 
 function cleanTitle(s as String) as String
