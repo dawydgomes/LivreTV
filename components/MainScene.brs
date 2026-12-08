@@ -1,5 +1,5 @@
-' LivreTV - tela principal: menu lateral, Início, Ao vivo, Filmes, Séries,
-' Configurações, login e player.
+' LivreTV - tela principal: Início (com todas as opções), Ao vivo, Filmes,
+' Séries, Configurações, login e player.
 
 ' Listas gratuitas de canais abertos
 function freeLists() as Object
@@ -23,6 +23,8 @@ sub init()
     m.homeSource = m.top.findNode("homeSource")
     m.homeAccount = m.top.findNode("homeAccount")
     m.tiles = [m.top.findNode("tileLive"), m.top.findNode("tileMovies"), m.top.findNode("tileSeries")]
+    m.actions = [m.top.findNode("actSettings"), m.top.findNode("actLogin"), m.top.findNode("actFree"), m.top.findNode("actSaved")]
+    m.actionNames = ["settings", "login", "free", "saved"]
     m.homeFavs = m.top.findNode("homeFavs")
     m.favsEmpty = m.top.findNode("favsEmpty")
 
@@ -51,12 +53,6 @@ sub init()
     m.setContent = m.top.findNode("setContent")
     m.settingsList = m.top.findNode("settingsList")
     m.settingsError = m.top.findNode("settingsError")
-
-    m.railBg = m.top.findNode("railBg")
-    m.railLine = m.top.findNode("railLine")
-    m.railFade = m.top.findNode("railFade")
-    m.railBrand = m.top.findNode("railBrand")
-    m.railItems = m.top.findNode("railItems")
 
     m.seriesView = m.top.findNode("seriesView")
     m.seriesPoster = m.top.findNode("seriesPoster")
@@ -132,8 +128,9 @@ sub init()
 
     m.sections = ["home", "live", "movies", "series", "settings"]
     m.sectionIdx = 0
-    m.focusArea = "rail"
+    m.focusArea = "tiles"
     m.tileIdx = 0
+    m.actionIdx = 0
     m.groupIdx = { live: 0, movies: 0, series: 0 }   ' categoria aberta em cada seção
     m.roots = {}       ' live / movies / series: ContentNode com as categorias
     m.lists = {}       ' itens da lista de categorias de cada seção
@@ -533,9 +530,8 @@ sub selectSection(idx as Integer)
             showGroup(gi)
         end if
     end if
-    m.hints.translation = [600, 1010]
-    if not lib then m.hints.translation = [180, 1010]
-    updateRail()
+    m.hints.translation = [520, 1010]
+    if not lib then m.hints.translation = [120, 1010]
     updateHints()
 end sub
 
@@ -755,9 +751,7 @@ end sub
 
 sub setFocusArea(area as String)
     m.focusArea = area
-    if area = "rail"
-        m.railItems.setFocus(true)
-    else if area = "tiles"
+    if area = "tiles" or area = "actions"
         m.homePanel.setFocus(true)
     else if area = "favs"
         m.homeFavs.setFocus(true)
@@ -769,7 +763,6 @@ sub setFocusArea(area as String)
         m.settingsList.setFocus(true)
     end if
     updateTiles()
-    updateRail()
     updateHints()
 end sub
 
@@ -782,57 +775,46 @@ sub enterContent()
         setFocusArea("settings")
     else if gridHasItems()
         setFocusArea("grid")
-    else if m.groupList.content <> invalid and m.groupList.content.getChildCount() > 0
-        setFocusArea("list")
     else
-        setFocusArea("rail")
+        setFocusArea("list")
     end if
 end sub
 
-sub updateRail()
-    expanded = (m.focusArea = "rail" and m.view = "browse")
-    w = 120
-    if expanded then w = 380
-    m.railBg.width = w
-    m.railLine.translation = [w - 1, 0]
-    m.railFade.visible = expanded
-    m.railBrand.visible = expanded
-    for i = 0 to m.railItems.getChildCount() - 1
-        item = m.railItems.getChild(i)
-        item.expanded = expanded
-        mode = "idle"
-        if i = m.sectionIdx
-            if expanded
-                mode = "focused"
-            else
-                mode = "selected"
-            end if
-        end if
-        item.mode = mode
-    end for
+' Volta para o Início, com o bloco da seção que estava aberta em foco
+sub goHome()
+    section = currentSection()
+    if section = "live" then m.tileIdx = 0
+    if section = "movies" then m.tileIdx = 1
+    if section = "series" then m.tileIdx = 2
+    area = "tiles"
+    if section = "settings"
+        area = "actions"
+        m.actionIdx = 0
+    end if
+    selectSection(0)
+    setFocusArea(area)
 end sub
 
 sub updateTiles()
     for i = 0 to m.tiles.Count() - 1
         m.tiles[i].focused = (m.focusArea = "tiles" and i = m.tileIdx)
     end for
+    for i = 0 to m.actions.Count() - 1
+        m.actions[i].focused = (m.focusArea = "actions" and i = m.actionIdx)
+    end for
 end sub
 
 sub updateHints()
     section = currentSection()
     area = m.focusArea
-    if area = "rail"
-        backText = "Início"
-        if section = "home" then backText = "Sair"
-        h = [hint("swap_vert", "", "Navegar"), hint("", "OK", "Abrir"), hint("arrow_back", "", backText)]
-    else if area = "tiles"
-        h = [hint("swap_horiz", "", "Escolher"), hint("", "OK", "Abrir"), hint("asterisk", "", "Configurações"), hint("arrow_back", "", "Menu")]
+    if area = "tiles" or area = "actions"
+        h = [hint("swap_horiz", "", "Escolher"), hint("", "OK", "Abrir"), hint("asterisk", "", "Configurações"), hint("arrow_back", "", "Sair")]
     else if area = "favs"
         h = [hint("", "OK", "Assistir"), hint("asterisk", "", "Tirar dos favoritos"), hint("arrow_back", "", "Voltar")]
     else if area = "list"
-        h = [hint("swap_vert", "", "Categorias"), hint("asterisk", "", "Configurações"), hint("arrow_back", "", "Menu")]
+        h = [hint("swap_vert", "", "Categorias"), hint("asterisk", "", "Configurações"), hint("arrow_back", "", "Início")]
     else if area = "settings"
-        h = [hint("", "OK", "Selecionar"), hint("arrow_back", "", "Menu")]
+        h = [hint("", "OK", "Selecionar"), hint("arrow_back", "", "Início")]
     else if section = "live"
         h = [hint("", "OK", "Assistir"), hint("asterisk", "", "Favoritar"), hint("arrow_back", "", "Categorias")]
     else if section = "series"
@@ -847,7 +829,7 @@ end sub
 sub restoreBrowseFocus()
     area = m.focusArea
     if area = "grid" and not gridHasItems() then area = "list"
-    if area = "favs" and m.homeFavs.content <> invalid and m.homeFavs.content.getChildCount() = 0 then area = "tiles"
+    if area = "favs" and m.homeFavs.content <> invalid and m.homeFavs.content.getChildCount() = 0 then area = "actions"
     setFocusArea(area)
     updateItemInfo()
 end sub
@@ -869,7 +851,30 @@ sub refreshHome()
     end if
     m.homeFavs.visible = n > 0
     m.favsEmpty.visible = (n = 0)
+    m.actions[0].subtitle = "Lista, conta e celular"
+    m.actions[1].subtitle = "Usuário e senha ou código"
+    m.actions[2].subtitle = "Canais abertos"
+    m.actions[3].subtitle = pluralCount(savedSources().Count(), "lista salva", "listas salvas")
     updateTiles()
+end sub
+
+sub runHomeAction()
+    action = m.actionNames[m.actionIdx]
+    if action = "settings"
+        selectSection(4)
+        setFocusArea("settings")
+    else if action = "login"
+        openLoginChoice()
+    else
+        runAction(action, "settings")
+    end if
+end sub
+
+' Login: usuário e senha, ou código
+sub openLoginChoice()
+    m.dialogKind = "login"
+    m.dialogItems = ["login", "code"]
+    openChoiceDialog("Entrar com login", ["Use os dados do seu provedor (painel Xtream)."], ["Usuário e senha", "Código de acesso", "Cancelar"])
 end sub
 
 function greetingText() as String
@@ -1094,7 +1099,7 @@ sub toggleFavorite(item as Dynamic, groupIdx as Integer, itemIdx as Integer)
             if m.favNode.getChildCount() = 0 then setFocusArea("list")
         else if section = "home"
             refreshHome()
-            if m.favNode.getChildCount() = 0 and m.focusArea = "favs" then setFocusArea("tiles")
+            if m.favNode.getChildCount() = 0 and m.focusArea = "favs" then setFocusArea("actions")
         end if
     end if
 end sub
@@ -1585,7 +1590,9 @@ sub onChoiceButton()
     dlg.close = true
     if idx < 0 or idx >= m.dialogItems.Count() then return
     origin = viewOrigin()
-    if m.dialogKind = "free"
+    if m.dialogKind = "login"
+        showLogin(m.dialogItems[idx], "", true)
+    else if m.dialogKind = "free"
         startSource(newM3uSource(m.dialogItems[idx].url), origin)
     else if m.dialogKind = "saved"
         startSource(m.dialogItems[idx], origin)
@@ -1723,67 +1730,67 @@ end function
 
 function handleBrowseKey(key as String) as Boolean
     area = m.focusArea
-    if area = "rail"
-        if key = "up"
-            if m.sectionIdx > 0 then selectSection(m.sectionIdx - 1)
+
+    ' Início: blocos grandes em cima, ações no meio, favoritos embaixo
+    if area = "tiles"
+        if key = "left"
+            if m.tileIdx > 0 then m.tileIdx = m.tileIdx - 1
+            updateTiles()
+        else if key = "right"
+            if m.tileIdx < m.tiles.Count() - 1 then m.tileIdx = m.tileIdx + 1
+            updateTiles()
         else if key = "down"
-            if m.sectionIdx < m.sections.Count() - 1 then selectSection(m.sectionIdx + 1)
-        else if key = "right" or key = "OK"
+            ' Coluna mais próxima na fileira de baixo (3 blocos em cima, 4 embaixo)
+            m.actionIdx = Int((m.tileIdx * 2 + 1) * m.actions.Count() / (m.tiles.Count() * 2))
+            setFocusArea("actions")
+        else if key = "OK"
+            selectSection(m.tileIdx + 1)
             enterContent()
+        else if key = "options"
+            selectSection(4)
+            setFocusArea("settings")
         else if key = "back"
-            ' Voltar no menu: primeiro vai para o Início, depois fecha o app
-            if m.sectionIdx = 0 then return false
-            selectSection(0)
-        else if key <> "left"
-            return false
+            return false   ' fecha o app
         end if
         return true
     end if
 
-    if area = "tiles"
+    if area = "actions"
         if key = "left"
-            if m.tileIdx > 0
-                m.tileIdx = m.tileIdx - 1
-                updateTiles()
-            else
-                setFocusArea("rail")
-            end if
+            if m.actionIdx > 0 then m.actionIdx = m.actionIdx - 1
+            updateTiles()
         else if key = "right"
-            if m.tileIdx < m.tiles.Count() - 1
-                m.tileIdx = m.tileIdx + 1
-                updateTiles()
-            end if
+            if m.actionIdx < m.actions.Count() - 1 then m.actionIdx = m.actionIdx + 1
+            updateTiles()
+        else if key = "up" or key = "back"
+            m.tileIdx = Int((m.actionIdx * 2 + 1) * m.tiles.Count() / (m.actions.Count() * 2))
+            setFocusArea("tiles")
         else if key = "down"
             if m.favNode <> invalid and m.favNode.getChildCount() > 0 then setFocusArea("favs")
         else if key = "OK"
-            selectSection(m.tileIdx + 1)
-            enterContent()
-        else if key = "back"
-            setFocusArea("rail")
+            runHomeAction()
         else if key = "options"
             selectSection(4)
             setFocusArea("settings")
-        else if key <> "up"
-            return false
         end if
         return true
     end if
 
     if area = "favs"
         if key = "up" or key = "back"
-            setFocusArea("tiles")
-            return true
-        else if key = "left"
-            setFocusArea("rail")
-            return true
+            setFocusArea("actions")
         else if key = "options"
             idx = m.homeFavs.itemFocused
             if m.favNode <> invalid then toggleFavorite(m.favNode.getChild(idx), 0, idx)
-            return true
+        else if key <> "left" and key <> "right"
+            return false
         end if
-    else if area = "list"
-        if key = "left" or key = "back"
-            setFocusArea("rail")
+        return true
+    end if
+
+    if area = "list"
+        if key = "back" or key = "left"
+            goHome()
             return true
         else if key = "right"
             if gridHasItems() then setFocusArea("grid")
@@ -1808,8 +1815,8 @@ function handleBrowseKey(key as String) as Boolean
             return true
         end if
     else if area = "settings"
-        if key = "left" or key = "back"
-            setFocusArea("rail")
+        if key = "back" or key = "left"
+            goHome()
             return true
         end if
     end if

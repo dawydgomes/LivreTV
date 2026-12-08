@@ -81,20 +81,10 @@ function shade(w, h, bg) {
     <rect width="${w}" height="${h}" fill="url(#y)"/></svg>`;
 }
 
-// Faixa que esmaece para a direita, atrás do menu lateral aberto
-function railFade(w, h, bg) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
-    <defs><linearGradient id="x" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="${bg}" stop-opacity="0.9"/><stop offset="1" stop-color="${bg}" stop-opacity="0"/>
-    </linearGradient></defs>
-    <rect width="${w}" height="${h}" fill="url(#x)"/></svg>`;
-}
-
 const BG = '#0A0E13';
 await save('loader_arc.png', loaderArc(192, 14));
 await save('loader_track.png', loaderTrack(192, 14));
-await save('tile_live.png', tile(520, 300, '#19B5E8', '#1246B8'));
-await save('tile_movies.png', tile(520, 300, '#9B3DF0', '#4A12C4'));
-await save('tile_series.png', tile(520, 300, '#FF8A3D', '#D42A62'));
+await save('tile_live.png', tile(544, 270, '#19B5E8', '#1246B8'));
+await save('tile_movies.png', tile(544, 270, '#9B3DF0', '#4A12C4'));
+await save('tile_series.png', tile(544, 270, '#FF8A3D', '#D42A62'));
 await save('shade.png', shade(480, 270, BG));
-await save('rail_fade.png', railFade(64, 16, BG));

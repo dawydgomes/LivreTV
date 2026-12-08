@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloco menor da tela Início (Configurações, login, listas) -->
+<component name="ActionTile" extends="Group">
+  <interface>
+    <field id="iconUri" type="string" onChange="onIcon"/>
+    <field id="title" type="string" onChange="onTitle"/>
+    <field id="subtitle" type="string" onChange="onSubtitle"/>
+    <field id="focused" type="boolean" onChange="onFocused"/>
+  </interface>
+  <script type="text/brightscript" uri="ActionTile.brs"/>
+  <children>
+    <Poster id="bg" uri="pkg:/images/round.9.png" width="402" height="130" blendColor="0x18202AFF"/>
+    <Poster id="icon" translation="[30,37]" width="56" height="56" blendColor="0x17A2D8FF"/>
+    <Label id="title" translation="[108,24]" width="274" color="0xF2F5F8FF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="32"/>
+    </Label>
+    <Label id="subtitle" translation="[108,72]" width="274" color="0x6E7A89FF">
+      <Font role="font" uri="font:SystemFontFile" size="23"/>
+    </Label>
+  </children>
+</component>

@@ -14,94 +14,99 @@
     <Poster id="shade" uri="pkg:/images/shade.png" width="1920" height="1080" visible="false"/>
 
     <Group id="browse" visible="false">
-      <Label id="clock" translation="[1460,44]" width="400" horizAlign="right" color="0xF2F5F8FF">
+      <Label id="clock" translation="[1400,44]" width="400" horizAlign="right" color="0xF2F5F8FF">
         <Font role="font" uri="font:BoldSystemFontFile" size="40"/>
       </Label>
-      <Label id="date" translation="[1460,96]" width="400" horizAlign="right" color="0x6E7A89FF">
+      <Label id="date" translation="[1400,96]" width="400" horizAlign="right" color="0x6E7A89FF">
         <Font role="font" uri="font:SystemFontFile" size="22"/>
       </Label>
 
       <!-- Início -->
       <Group id="homePanel" visible="false">
-        <Label id="greeting" translation="[180,60]" width="1200" color="0xF2F5F8FF">
-          <Font role="font" uri="font:BoldSystemFontFile" size="60"/>
+        <Poster uri="pkg:/images/icons/playlist_play.png" translation="[120,52]" width="56" height="56" blendColor="0x17A2D8FF"/>
+        <Label id="greeting" translation="[192,44]" width="1150" color="0xF2F5F8FF">
+          <Font role="font" uri="font:BoldSystemFontFile" size="58"/>
         </Label>
-        <Label id="homeSource" translation="[184,140]" width="1250" color="0xB3BDC9FF">
+        <Label id="homeSource" translation="[124,128]" width="1250" color="0xB3BDC9FF">
           <Font role="font" uri="font:SystemFontFile" size="26"/>
         </Label>
-        <Label id="homeAccount" translation="[184,178]" width="1250" color="0x6E7A89FF">
+        <Label id="homeAccount" translation="[124,164]" width="1250" color="0x6E7A89FF">
           <Font role="font" uri="font:SystemFontFile" size="24"/>
         </Label>
-        <HomeTile id="tileLive" translation="[180,262]" tileUri="pkg:/images/tile_live.png"
+        <HomeTile id="tileLive" translation="[120,220]" tileUri="pkg:/images/tile_live.png"
                   iconUri="pkg:/images/icons/live_tv.png" title="TV ao vivo"/>
-        <HomeTile id="tileMovies" translation="[724,262]" tileUri="pkg:/images/tile_movies.png"
+        <HomeTile id="tileMovies" translation="[688,220]" tileUri="pkg:/images/tile_movies.png"
                   iconUri="pkg:/images/icons/movie.png" title="Filmes"/>
-        <HomeTile id="tileSeries" translation="[1268,262]" tileUri="pkg:/images/tile_series.png"
+        <HomeTile id="tileSeries" translation="[1256,220]" tileUri="pkg:/images/tile_series.png"
                   iconUri="pkg:/images/icons/video_library.png" title="Séries"/>
-        <Poster uri="pkg:/images/icons/star.png" translation="[180,612]" width="36" height="36" blendColor="0xFFC940FF"/>
-        <Label text="Canais favoritos" translation="[230,606]" color="0xF2F5F8FF">
+        <ActionTile id="actSettings" translation="[120,520]" iconUri="pkg:/images/icons/settings.png" title="Configurações"/>
+        <ActionTile id="actLogin" translation="[546,520]" iconUri="pkg:/images/icons/person.png" title="Entrar com login"/>
+        <ActionTile id="actFree" translation="[972,520]" iconUri="pkg:/images/icons/public.png" title="Listas gratuitas"/>
+        <ActionTile id="actSaved" translation="[1398,520]" iconUri="pkg:/images/icons/format_list_bulleted.png" title="Minhas listas"/>
+        <Poster uri="pkg:/images/icons/star.png" translation="[120,696]" width="36" height="36" blendColor="0xFFC940FF"/>
+        <Label text="Canais favoritos" translation="[170,690]" color="0xF2F5F8FF">
           <Font role="font" uri="font:BoldSystemFontFile" size="32"/>
         </Label>
-        <Label id="favsEmpty" translation="[180,676]" width="1500" wrap="true" color="0x6E7A89FF"
+        <Label id="favsEmpty" translation="[120,756]" width="1600" wrap="true" color="0x6E7A89FF"
                text="Nenhum favorito ainda. Abra TV ao vivo, escolha um canal e aperte * no controle.">
           <Font role="font" uri="font:SystemFontFile" size="26"/>
         </Label>
-        <MarkupGrid id="homeFavs" translation="[180,670]" itemComponentName="ChannelItem"
+        <MarkupGrid id="homeFavs" translation="[120,748]" itemComponentName="ChannelItem"
                     itemSize="[300,220]" itemSpacing="[24,24]" numColumns="5" numRows="1"
                     drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
       </Group>
 
       <!-- Ao vivo, Filmes e Séries: categorias à esquerda, itens à direita -->
       <Group id="libraryPanel" visible="false">
-        <Rectangle translation="[120,0]" width="440" height="1080" color="0x0F141BEB"/>
-        <Poster id="sectionIcon" translation="[160,54]" width="44" height="44" blendColor="0x17A2D8FF"/>
-        <Label id="sectionName" translation="[218,48]" width="320" color="0xF2F5F8FF">
+        <Rectangle width="460" height="1080" color="0x0F141BEB"/>
+        <Poster id="sectionIcon" translation="[40,54]" width="44" height="44" blendColor="0x17A2D8FF"/>
+        <Label id="sectionName" translation="[98,48]" width="340" color="0xF2F5F8FF">
           <Font role="font" uri="font:BoldSystemFontFile" size="40"/>
         </Label>
-        <Label text="CATEGORIAS" translation="[162,124]" color="0x6E7A89FF">
+        <Label text="CATEGORIAS" translation="[42,124]" color="0x6E7A89FF">
           <Font role="font" uri="font:SystemFontFile" size="22"/>
         </Label>
-        <MarkupList id="groupList" translation="[140,166]" itemComponentName="GroupItem"
+        <MarkupList id="groupList" translation="[30,166]" itemComponentName="GroupItem"
                     itemSize="[400,62]" itemSpacing="[0,6]" numRows="12"
                     drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
 
-        <Label id="groupTitle" translation="[600,44]" width="860" color="0xF2F5F8FF">
+        <Label id="groupTitle" translation="[520,44]" width="900" color="0xF2F5F8FF">
           <Font role="font" uri="font:BoldSystemFontFile" size="44"/>
         </Label>
-        <Label id="groupInfo" translation="[602,102]" color="0x6E7A89FF">
+        <Label id="groupInfo" translation="[522,102]" color="0x6E7A89FF">
           <Font role="font" uri="font:SystemFontFile" size="24"/>
         </Label>
 
         <!-- Detalhes do filme ou série em foco -->
         <Group id="itemInfo" visible="false">
-          <Label id="itemTitle" translation="[600,150]" width="1260" color="0xFFFFFFFF">
+          <Label id="itemTitle" translation="[520,150]" width="1340" color="0xFFFFFFFF">
             <Font role="font" uri="font:BoldSystemFontFile" size="38"/>
           </Label>
-          <Label id="itemMeta" translation="[602,200]" width="1260" color="0x17A2D8FF">
+          <Label id="itemMeta" translation="[522,200]" width="1320" color="0x17A2D8FF">
             <Font role="font" uri="font:BoldSystemFontFile" size="24"/>
           </Label>
-          <Label id="itemPlot" translation="[602,236]" width="1240" wrap="true" maxLines="2" color="0xB3BDC9FF">
+          <Label id="itemPlot" translation="[522,236]" width="1320" wrap="true" maxLines="2" color="0xB3BDC9FF">
             <Font role="font" uri="font:SystemFontFile" size="24"/>
           </Label>
         </Group>
 
-        <MarkupGrid id="liveGrid" translation="[600,170]" itemComponentName="ChannelItem"
+        <MarkupGrid id="liveGrid" translation="[520,170]" itemComponentName="ChannelItem"
                     itemSize="[300,220]" itemSpacing="[20,24]" numColumns="4" numRows="3"
                     drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
-        <MarkupGrid id="posterGrid" translation="[600,336]" itemComponentName="PosterItem"
+        <MarkupGrid id="posterGrid" translation="[520,336]" itemComponentName="PosterItem"
                     itemSize="[160,276]" itemSpacing="[20,24]" numColumns="7" numRows="2"
                     drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" visible="false"/>
 
         <Group id="gridLoading" visible="false">
-          <LoadingSpinner id="gridSpinner" translation="[1182,440]" size="96"/>
-          <Label id="gridLoadingText" translation="[600,560]" width="1260" horizAlign="center" color="0xB3BDC9FF"
+          <LoadingSpinner id="gridSpinner" translation="[1102,440]" size="96"/>
+          <Label id="gridLoadingText" translation="[520,560]" width="1260" horizAlign="center" color="0xB3BDC9FF"
                  text="Carregando a categoria...">
             <Font role="font" uri="font:SystemFontFile" size="28"/>
           </Label>
         </Group>
         <Group id="empty" visible="false">
-          <Poster id="emptyIcon" translation="[1182,420]" width="96" height="96" blendColor="0x3A4656FF"/>
-          <Label id="emptyMsg" translation="[600,546]" width="1260" horizAlign="center" wrap="true" color="0x6E7A89FF">
+          <Poster id="emptyIcon" translation="[1102,420]" width="96" height="96" blendColor="0x3A4656FF"/>
+          <Label id="emptyMsg" translation="[520,546]" width="1260" horizAlign="center" wrap="true" color="0x6E7A89FF">
             <Font role="font" uri="font:SystemFontFile" size="30"/>
           </Label>
         </Group>
@@ -109,27 +114,27 @@
 
       <!-- Configurações -->
       <Group id="settingsPanel" visible="false">
-        <Label text="Configurações" translation="[180,44]" color="0xF2F5F8FF">
+        <Label text="Configurações" translation="[120,44]" color="0xF2F5F8FF">
           <Font role="font" uri="font:BoldSystemFontFile" size="52"/>
         </Label>
-        <Poster uri="pkg:/images/round.9.png" translation="[180,140]" width="1120" height="236" blendColor="0x0F141BFF"/>
-        <Poster uri="pkg:/images/icons/link.png" translation="[212,166]" width="32" height="32" blendColor="0x17A2D8FF"/>
-        <Label id="setKind" translation="[264,160]" width="1010" color="0x6E7A89FF">
+        <Poster uri="pkg:/images/round.9.png" translation="[120,140]" width="1180" height="236" blendColor="0x0F141BFF"/>
+        <Poster uri="pkg:/images/icons/link.png" translation="[152,166]" width="32" height="32" blendColor="0x17A2D8FF"/>
+        <Label id="setKind" translation="[204,160]" width="1070" color="0x6E7A89FF">
           <Font role="font" uri="font:SystemFontFile" size="22"/>
         </Label>
-        <Label id="setUrl" translation="[264,186]" width="1010" color="0xF2F5F8FF">
+        <Label id="setUrl" translation="[204,186]" width="1070" color="0xF2F5F8FF">
           <Font role="font" uri="font:SystemFontFile" size="28"/>
         </Label>
-        <Poster id="setAccountIcon" uri="pkg:/images/icons/event.png" translation="[212,244]" width="32" height="32" blendColor="0x17A2D8FF"/>
-        <Label id="setAccount" translation="[264,242]" width="1010" color="0xB3BDC9FF">
+        <Poster id="setAccountIcon" uri="pkg:/images/icons/event.png" translation="[152,244]" width="32" height="32" blendColor="0x17A2D8FF"/>
+        <Label id="setAccount" translation="[204,242]" width="1070" color="0xB3BDC9FF">
           <Font role="font" uri="font:SystemFontFile" size="26"/>
         </Label>
-        <Poster uri="pkg:/images/icons/playlist_play.png" translation="[212,304]" width="32" height="32" blendColor="0x17A2D8FF"/>
-        <Label id="setContent" translation="[264,302]" width="1010" color="0xB3BDC9FF">
+        <Poster uri="pkg:/images/icons/playlist_play.png" translation="[152,304]" width="32" height="32" blendColor="0x17A2D8FF"/>
+        <Label id="setContent" translation="[204,302]" width="1070" color="0xB3BDC9FF">
           <Font role="font" uri="font:SystemFontFile" size="26"/>
         </Label>
-        <MarkupList id="settingsList" translation="[180,404]" itemComponentName="MenuItem"
-                    itemSize="[1120,80]" itemSpacing="[0,10]" numRows="6"
+        <MarkupList id="settingsList" translation="[120,404]" itemComponentName="MenuItem"
+                    itemSize="[1180,80]" itemSpacing="[0,10]" numRows="6"
                     drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus"/>
         <PhoneSetup id="settingsPhone" translation="[1400,140]" visible="false"/>
         <Label id="settingsError" translation="[1380,710]" width="480" wrap="true" color="0xFF6B6BFF">
@@ -137,25 +142,7 @@
         </Label>
       </Group>
 
-      <!-- Menu lateral (fica por cima: aberto, cobre as categorias) -->
-      <Group id="rail">
-        <Poster id="railFade" uri="pkg:/images/rail_fade.png" translation="[380,0]" width="160" height="1080" visible="false"/>
-        <Rectangle id="railBg" width="120" height="1080" color="0x0F141BFF"/>
-        <Rectangle id="railLine" translation="[119,0]" width="1" height="1080" color="0x222C38FF"/>
-        <Poster uri="pkg:/images/icons/playlist_play.png" translation="[38,48]" width="44" height="44" blendColor="0x17A2D8FF"/>
-        <Label id="railBrand" text="LivreTV" translation="[100,46]" color="0xF2F5F8FF" visible="false">
-          <Font role="font" uri="font:BoldSystemFontFile" size="38"/>
-        </Label>
-        <LayoutGroup id="railItems" translation="[20,190]" layoutDirection="vert" itemSpacings="[10]">
-          <RailItem iconUri="pkg:/images/icons/home.png" text="Início"/>
-          <RailItem iconUri="pkg:/images/icons/live_tv.png" text="TV ao vivo"/>
-          <RailItem iconUri="pkg:/images/icons/movie.png" text="Filmes"/>
-          <RailItem iconUri="pkg:/images/icons/video_library.png" text="Séries"/>
-          <RailItem iconUri="pkg:/images/icons/settings.png" text="Configurações"/>
-        </LayoutGroup>
-      </Group>
-
-      <KeyHints id="hints" translation="[600,1010]"/>
+      <KeyHints id="hints" translation="[520,1010]"/>
     </Group>
 
     <!-- Episódios de uma série -->

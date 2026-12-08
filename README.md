@@ -4,7 +4,7 @@ Player de IPTV gratuito para Roku. O app não vem com canais: você entra com o 
 
 ## O que já funciona
 
-- Visual de central de mídia: menu lateral com ícones que abre com o nome das seções, tela **Início** com blocos grandes para TV ao vivo, Filmes e Séries, canais favoritos e dados da conta, relógio e data no canto
+- Visual de central de mídia com ícones Material Symbols: tela **Início** com todas as opções (blocos grandes para TV ao vivo, Filmes e Séries; Configurações, Entrar com login, Listas gratuitas e Minhas listas), canais favoritos, dados da conta, relógio e data no canto
 - **Login Xtream Codes**: servidor + usuário + senha, ou servidor + código (o código vale como usuário e senha). Mostra a validade da conta e quantas telas ela permite
 - Com login, a TV baixa só as categorias; os itens de cada categoria e os episódios de cada série vêm do servidor quando você abre. Listas com centenas de milhares de títulos abrem em segundos, sem o limite de 20.000 da lista M3U
 - Link M3U de painel (`get.php?username=...&password=...`) entra automaticamente como login
@@ -55,11 +55,10 @@ O app fica instalado mesmo depois de desligar o Roku, com o nome "LivreTV" na te
 
 | Onde | Botão | Ação |
 |---|---|---|
-| Menu lateral | `Cima` / `Baixo` | Trocar de seção |
-| Menu lateral | `Direita` ou `OK` | Entrar na seção |
-| Menu lateral | `Voltar` | Ir para o Início (no Início, sai do app) |
-| Início | `Esquerda` / `Direita` / `OK` | Escolher e abrir TV ao vivo, Filmes ou Séries |
-| Início | `Baixo` | Canais favoritos |
+| Início | Setas | Escolher um bloco (TV ao vivo, Filmes, Séries, Configurações, login, listas, favoritos) |
+| Início | `OK` | Abrir |
+| Início | `Voltar` | Sair do app |
+| Categorias e Configurações | `Voltar` | Voltar ao Início |
 | Categorias | `*` | Abrir Configurações |
 | Categorias | `OK` | Tentar de novo, se a categoria deu erro ao carregar |
 | Grade | `OK` | Assistir (ou ver episódios, em Séries) |
@@ -75,11 +74,11 @@ O app fica instalado mesmo depois de desligar o Roku, com o nome "LivreTV" na te
 manifest                 nome, versão, ícones
 source/main.brs          inicia o app e recebe a lista enviada pelo computador
 components/
-  MainScene.xml/.brs     menu lateral, Início, categorias, grades, episódios, login, player, configurações
+  MainScene.xml/.brs     Início, categorias, grades, episódios, login, player, configurações
   PlaylistTask.xml/.brs  baixa a M3U e separa em ao vivo / filmes / séries
   XtreamTask.xml/.brs    login Xtream e categorias, itens e episódios sob demanda
-  RailItem.xml/.brs      item do menu lateral
-  HomeTile.xml/.brs      bloco grande da tela Início
+  HomeTile.xml/.brs      bloco grande da tela Início (TV ao vivo, Filmes, Séries)
+  ActionTile.xml/.brs    bloco menor da tela Início (Configurações, login, listas)
   MenuItem.xml/.brs      linha de menu com ícone e valor (login, configurações, boas-vindas)
   LoadingSpinner.xml/.brs anel de carregamento animado
   GroupItem.xml/.brs     item da lista de categorias

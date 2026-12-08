@@ -1,5 +1,5 @@
 sub init()
-    m.top.scaleRotateCenter = [260, 150]
+    m.top.scaleRotateCenter = [272, 135]
     m.ring = m.top.findNode("ring")
     m.tile = m.top.findNode("tile")
 end sub
