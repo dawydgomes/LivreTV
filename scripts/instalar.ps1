@@ -31,10 +31,13 @@ try {
 Write-Host "Pacote criado: $zipPath"
 
 Write-Host "Enviando para o Roku em $RokuIP..."
-$resp = & curl.exe -s -S --digest --user "rokudev:$Senha" -F 'mysubmit=Install' -F "archive=@$zipPath" "http://$RokuIP/plugin_install"
+$resp = & curl.exe -s -S -w "`nHTTP_STATUS=%{http_code}" --digest --user "rokudev:$Senha" -F 'mysubmit=Install' -F "archive=@$zipPath" "http://$RokuIP/plugin_install"
 if ($LASTEXITCODE -ne 0) { throw "Falha ao conectar no Roku ($RokuIP). O modo desenvolvedor está ativo?" }
+$resp = $resp -join "`n"
 
-if ($resp -match 'Install Success') {
+if ($resp -match 'HTTP_STATUS=401') {
+    throw 'Senha incorreta. É a senha criada ao ativar o modo desenvolvedor (usuário rokudev).'
+} elseif ($resp -match 'Install Success') {
     Write-Host 'Instalado! O LivreTV já deve estar abrindo na TV.' -ForegroundColor Green
 } elseif ($resp -match 'Identical to previous version') {
     Write-Host 'Nada mudou desde a última instalação.' -ForegroundColor Yellow
